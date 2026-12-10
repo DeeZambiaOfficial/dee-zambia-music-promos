@@ -62,7 +62,7 @@ function displayTracks(items) {
       "display:inline-block;margin:12px 0 0 12px;padding:10px 16px;background:#d9a441;color:#111;border:0;border-radius:8px;cursor:pointer;";
 
     share.addEventListener("click", async () => {
-      const songLink = new URL(track.url, window.location.origin).href;
+      const songLink = `${window.location.origin}/song/${track.key.replace(/\.(mp3|wav)$/i, "")}`;
       const shareData = {
         title: `${track.title} - ${track.artist}`,
         text: `Listen to ${track.title} by ${track.artist} on Dee Zambia Music Promos`,
