@@ -37,7 +37,21 @@ export async function onRequestGet({ env }) {
       })
     );
 
-    return Response.json({ tracks });
+    let featuredKey = "";
+
+    const featuredFile = await env.MUSIC_BUCKET.get(
+      "_settings/featured.json"
+    );
+
+    if (featuredFile) {
+      try {
+        const settings = JSON.parse(await featuredFile.text());
+        featuredKey = settings.key || "";
+      } catch (error) {}
+    }
+
+    return Response.json({ tracks, featuredKey });
+
   } catch (error) {
     return Response.json(
       { error: "Unable to load music library." },
