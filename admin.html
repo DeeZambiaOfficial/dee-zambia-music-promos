@@ -22,8 +22,7 @@
       border: 1px solid #33333d;
       border-radius: 18px;
     }
-    .admin-card input,
-    .admin-card textarea {
+    input, textarea {
       display: block;
       width: 100%;
       padding: 13px;
@@ -32,45 +31,42 @@
       border: 1px solid #444;
       background: #101014;
       color: white;
+      box-sizing: border-box;
     }
-    .admin-card textarea {
-      min-height: 100px;
-    }
+    textarea { min-height: 100px; }
     button {
-      padding: 13px;
+      padding: 12px;
       border: 0;
       border-radius: 8px;
       background: #d9a441;
       color: #101014;
       font-weight: bold;
       cursor: pointer;
+      margin: 5px 5px 5px 0;
     }
-    .main-button {
-      width: 100%;
-    }
+    button:disabled { opacity: .5; }
+    .main-button { width: 100%; }
     .song {
       padding: 15px 0;
       border-bottom: 1px solid #444;
     }
     .song img {
-      width: 90px;
-      height: 90px;
+      width: 100px;
+      height: 100px;
       object-fit: cover;
       border-radius: 8px;
     }
-    .song p {
-      color: #aaa;
-      margin: 6px 0;
-    }
-    .delete-button {
-      background: #b83232;
-      color: white;
-      margin-top: 10px;
-    }
-    #message, #manageMessage {
+    .song p { color: #aaa; }
+    .delete-button { background: #b83232; color: white; }
+    .edit-form {
+      display: none;
       margin-top: 15px;
-      color: #d9a441;
+      padding: 15px;
+      background: #101014;
+      border-radius: 10px;
     }
+    .edit-form.open { display: block; }
+    #message, #manageMessage { color: #d9a441; }
   </style>
 </head>
 <body>
@@ -82,13 +78,10 @@
     <form id="uploadForm">
       <input type="password" name="password"
         placeholder="Admin password" required>
-
       <input type="text" name="title"
         placeholder="Song title" maxlength="100" required>
-
       <input type="text" name="artist"
         placeholder="Artist name" maxlength="100" required>
-
       <textarea name="bio"
         placeholder="Artist biography for this song..."
         maxlength="1000" required></textarea>
@@ -101,22 +94,16 @@
       <input type="file" name="file"
         accept=".mp3,.wav,audio/mpeg,audio/wav" required>
 
-      <button class="main-button" type="submit">
-        Upload song
-      </button>
+      <button class="main-button" type="submit">Upload song</button>
     </form>
-
     <p id="message"></p>
   </div>
 
   <div class="admin-card">
     <h2>Manage uploaded songs</h2>
-    <p>View and remove songs from your website.</p>
-
     <button class="main-button" id="refreshButton">
       Refresh song list
     </button>
-
     <div id="songList">Loading songs...</div>
     <p id="manageMessage"></p>
   </div>
@@ -136,17 +123,15 @@
           method: "POST",
           body: new FormData(uploadForm)
         });
-
         const result = await response.json();
-        message.textContent =
-          result.message || result.error || "Upload failed.";
+        message.textContent = result.message || result.error;
 
         if (response.ok) {
           uploadForm.reset();
           loadSongs();
         }
       } catch (error) {
-        message.textContent = "Upload failed. Please try again.";
+        message.textContent = "Upload failed.";
       }
     });
 
@@ -155,12 +140,12 @@
 
       try {
         const response = await fetch("/api/music");
-        if (!response.ok) throw new Error("Could not load songs.");
+        if (!response.ok) throw new Error();
 
         const data = await response.json();
         songList.innerHTML = "";
 
-        if (!data.tracks || data.tracks.length === 0) {
+        if (!data.tracks || !data.tracks.length) {
           songList.textContent = "No songs uploaded yet.";
           return;
         }
@@ -182,49 +167,101 @@
           const artist = document.createElement("p");
           artist.textContent = track.artist;
 
-          const button = document.createElement("button");
-          button.className = "delete-button";
-          button.textContent = "Delete song";
+          const editButton = document.createElement("button");
+          editButton.textContent = "Edit song";
 
-          button.addEventListener("click", async () => {
-            if (!confirm(`Are you sure you want to delete "${track.title}"? This cannot be undone.`)) {
-              return;
+          const deleteButton = document.createElement("button");
+          deleteButton.textContent = "Delete song";
+          deleteButton.className = "delete-button";
+
+          const editForm = document.createElement("form");
+          editForm.className = "edit-form";
+
+          editForm.innerHTML = `
+            <input name="title" placeholder="Song title"
+              maxlength="100" required>
+            <input name="artist" placeholder="Artist name"
+              maxlength="100" required>
+            <textarea name="bio" placeholder="Song biography"
+              maxlength="1000" required></textarea>
+            <label>Replace cover artwork (optional)</label>
+            <input type="file" name="cover"
+              accept=".jpg,.jpeg,.png,.webp">
+            <input type="password" name="password"
+              placeholder="Admin password" required>
+            <button type="submit">Save changes</button>
+            <button type="button" class="cancel-edit">Cancel</button>
+          `;
+
+          editForm.elements.title.value = track.title;
+          editForm.elements.artist.value = track.artist;
+          editForm.elements.bio.value = track.bio || "";
+
+          editButton.addEventListener("click", () => {
+            editForm.classList.toggle("open");
+          });
+
+          editForm.querySelector(".cancel-edit")
+            .addEventListener("click", () => {
+              editForm.classList.remove("open");
+            });
+
+          editForm.addEventListener("submit", async event => {
+            event.preventDefault();
+
+            const form = new FormData(editForm);
+            form.append("key", track.key);
+
+            manageMessage.textContent = "Saving changes...";
+
+            try {
+              const response = await fetch("/api/edit", {
+                method: "POST",
+                body: form
+              });
+
+              const result = await response.json();
+              manageMessage.textContent =
+                result.message || result.error;
+
+              if (response.ok) loadSongs();
+            } catch (error) {
+              manageMessage.textContent = "Unable to save changes.";
             }
+          });
 
-            const password = prompt("Enter your admin password to delete this song:");
-            if (password === null || !password.trim()) return;
+          deleteButton.addEventListener("click", async () => {
+            if (!confirm(`Delete "${track.title}" permanently?`)) return;
+
+            const password = prompt("Enter admin password:");
+            if (!password) return;
 
             const form = new FormData();
             form.append("password", password);
             form.append("key", track.key);
 
-            button.disabled = true;
             manageMessage.textContent = "Removing song...";
 
             try {
-              const result = await fetch("/api/delete", {
+              const response = await fetch("/api/delete", {
                 method: "POST",
                 body: form
               });
 
-              const data = await result.json();
+              const result = await response.json();
               manageMessage.textContent =
-                data.message || data.error || "Unable to delete song.";
+                result.message || result.error;
 
-              if (result.ok) {
-                loadSongs();
-              } else {
-                button.disabled = false;
-              }
+              if (response.ok) loadSongs();
             } catch (error) {
-              manageMessage.textContent = "Deletion failed. Please try again.";
-              button.disabled = false;
+              manageMessage.textContent = "Deletion failed.";
             }
           });
 
-          item.append(title, artist, button);
+          item.append(title, artist, editButton, deleteButton, editForm);
           songList.appendChild(item);
         });
+
       } catch (error) {
         songList.textContent = "Unable to load songs. Please refresh.";
       }
@@ -235,6 +272,5 @@
 
     loadSongs();
   </script>
-
 </body>
 </html>
