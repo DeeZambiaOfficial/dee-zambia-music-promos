@@ -89,6 +89,43 @@ function displayTracks(items) {
     trackList.appendChild(card);
   });
 }
+function displayFeaturedMusic(items) {
+  const featured = document.getElementById("featuredSong");
+
+  if (!featured) return;
+
+  featured.innerHTML = "";
+
+  if (!items.length) {
+    featured.textContent = "No featured music available yet.";
+    return;
+  }
+
+  const track = items[0];
+
+  if (track.cover) {
+    const cover = document.createElement("img");
+    cover.src = track.cover;
+    cover.alt = track.title + " cover";
+    cover.style.cssText =
+      "width:100%;max-width:260px;border-radius:14px;object-fit:cover;";
+    featured.appendChild(cover);
+  }
+
+  const title = document.createElement("h3");
+  title.textContent = track.title;
+
+  const artist = document.createElement("p");
+  artist.textContent = track.artist;
+
+  const audio = document.createElement("audio");
+  audio.controls = true;
+  audio.preload = "none";
+  audio.src = track.url;
+  audio.style.width = "100%";
+
+  featured.append(title, artist, audio);
+}
 
 async function loadMusic() {
   try {
@@ -98,6 +135,7 @@ async function loadMusic() {
 
     const data = await response.json();
     tracks = data.tracks || [];
+    displayFeaturedMusic(tracks);
 
     displayTracks(tracks);
   } catch (error) {
