@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dee Zambia Music - Admin Upload</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .admin-card {
+      width: 100%;
+      max-width: 480px;
+      padding: 30px;
+      background: #191920;
+      border: 1px solid #33333d;
+      border-radius: 18px;
+      color: white;
+    }
+    .admin-card h1 { margin-bottom: 10px; }
+    .admin-card p { color: #aaa; margin-bottom: 22px; }
+    .admin-card input {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      margin: 12px 0;
+      border-radius: 8px;
+      border: 1px solid #444;
+      background: #101014;
+      color: white;
+    }
+    .admin-card button {
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 8px;
+      background: #d9a441;
+      color: #101014;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #message { margin-top: 15px; }
+  </style>
+</head>
+<body>
+  <div class="admin-card">
+    <h1>Dee Zambia Music</h1>
+    <p>Administrator music upload</p>
+
+    <form id="uploadForm">
+      <input type="password" name="password" placeholder="Admin password" required>
+      <input type="file" name="file" accept="audio/mpeg,audio/wav,image/jpeg,image/png,image/webp" required>
+      <button type="submit">Upload file</button>
+    </form>
+
+    <p id="message"></p>
+  </div>
+
+  <script>
+    const form = document.getElementById("uploadForm");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "Uploading...";
+
+      try {
+        const response = await fetch("/api/upload", {
+          method: "POST",
+          body: new FormData(form)
+        });
+
+        const result = await response.json();
+        message.textContent = result.message || result.error || "Upload failed.";
+
+        if (response.ok) form.reset();
+      } catch (error) {
+        message.textContent = "Upload failed. Please try again.";
+      }
+    });
+  </script>
+</body>
+</html>
