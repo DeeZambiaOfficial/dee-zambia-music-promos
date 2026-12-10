@@ -6,6 +6,7 @@ const trackList = document.getElementById("trackList");
 const searchInput = document.getElementById("searchInput");
 
 let tracks = [];
+let featuredKey = "";
 
 function displayTracks(items) {
   trackList.innerHTML = "";
@@ -101,7 +102,7 @@ function displayFeaturedMusic(items) {
     return;
   }
 
-  const track = items[0];
+  const track = items.find(item => item.key === featuredKey) || items[0];
 
   if (track.cover) {
     const cover = document.createElement("img");
@@ -135,6 +136,7 @@ async function loadMusic() {
 
     const data = await response.json();
     tracks = data.tracks || [];
+    featuredKey = data.featuredKey || "";
     displayFeaturedMusic(tracks);
 
     displayTracks(tracks);
