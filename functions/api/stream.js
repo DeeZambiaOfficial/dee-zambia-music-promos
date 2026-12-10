@@ -20,11 +20,21 @@ export async function onRequestGet({ request, env }) {
     headers.set("Cache-Control", "public, max-age=3600");
 
     if (download) {
-      headers.set(
-        "Content-Disposition",
-        `attachment; filename="${key.split("/").pop().replace(/"/g, "")}"`
-      );
-    } else {
+  const originalName = key.split("/").pop();
+  const songName = originalName
+    .replace(/\.[^.]+$/, "")
+    .replace(/[^a-zA-Z0-9 _-]/g, "");
+
+  headers.set(
+    "Content-Type",
+    "audio/mpeg"
+  );
+
+  headers.set(
+    "Content-Disposition",
+    `attachment; filename="${songName}.mp3"`
+  );
+} else {
       headers.set("Content-Disposition", "inline");
     }
 
