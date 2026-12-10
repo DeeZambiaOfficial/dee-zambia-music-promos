@@ -32,7 +32,7 @@ export async function onRequestGet({ env }) {
             ? `/api/stream?key=${encodeURIComponent(details.coverKey)}`
             : "",
           url: `/api/stream?key=${encodedKey}`,
-          downloadUrl: `/api/stream?key=${encodedKey}&download=1`
+          downloadUrl: `/api/stream?key=${encodedKey}&download=1&filename=${encodeURIComponent(details.title || object.key.replace(/\.[^/.]+$/, ""))}`
         };
       })
     );
