@@ -18,14 +18,13 @@ export async function onRequestGet({ env }) {
         if (metadata) {
           try {
             details = JSON.parse(await metadata.text());
-          } catch (error) {
-            details = {};
-          }
+          } catch (error) {}
         }
 
         const encodedKey = encodeURIComponent(object.key);
 
         return {
+          key: object.key,
           title: details.title || object.key.replace(/\.[^/.]+$/, ""),
           artist: details.artist || "Dee Zambia Music",
           bio: details.bio || "",
