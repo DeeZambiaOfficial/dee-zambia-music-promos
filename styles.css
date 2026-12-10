@@ -11,3 +11,81 @@ footer{border-top:1px solid var(--line);padding:25px 7.2%;display:flex;align-ite
 @keyframes float{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(-12px) rotate(-2deg)}}
 @media(max-width:760px){.topbar{height:72px;padding:0 5%}.nav{display:none}.submit-link{padding:10px 12px;font-size:10px}main{padding:0 5%}.hero{grid-template-columns:1fr;padding:65px 0 35px;gap:5px}.hero-copy{text-align:center}.eyebrow,.hero-note{justify-content:center}h1{font-size:58px;letter-spacing:-3px}.hero-copy>p{margin-left:auto;margin-right:auto}.hero-actions{justify-content:center;gap:15px}.hero-note{margin-top:30px}.hero-art{height:310px}.hero-disc{width:250px}.tag-top{right:4%;top:25px}.tag-bottom{left:3%;bottom:25px}.section{padding:42px 0}.section-heading h2{font-size:30px}.feature-card{grid-template-columns:1fr}.feature-cover{min-height:210px}.feature-info{padding:20px 25px 30px}.feature-number{top:15px}.submit-banner{margin:35px 0 50px;padding:30px 25px;align-items:flex-start;flex-direction:column}.submit-banner h2{font-size:34px}footer{padding:23px 5%;flex-wrap:wrap}footer p{order:3;width:100%}.copyright{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* DEE ZAMBIA - ORGANIZED MUSIC ARTWORK */
+
+.track-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  border: none;
+  align-items: start;
+}
+
+.track-list > * {
+  min-width: 0;
+  background: #19191f;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 10px;
+  padding: 12px;
+  overflow: hidden;
+}
+
+.track-list img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  object-fit: cover;
+  border-radius: 7px;
+}
+
+.track-list h3 {
+  font-size: 14px;
+  margin: 12px 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.track-list p {
+  font-size: 11px;
+  color: #aaa8b0;
+  overflow-wrap: anywhere;
+}
+
+.track-list audio {
+  width: 100%;
+  max-width: 100%;
+}
+
+.track-list button {
+  max-width: 100%;
+}
+
+.track-list .empty-state {
+  grid-column: 1 / -1;
+  background: transparent;
+  border: none;
+  padding: 45px 15px;
+}
+
+@media (max-width: 760px) {
+  .track-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .track-list > * {
+    padding: 8px;
+  }
+
+  .track-list h3 {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .track-list {
+    gap: 9px;
+  }
+}
+
