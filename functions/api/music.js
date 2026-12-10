@@ -1,13 +1,5 @@
-
 export async function onRequestGet({ env }) {
   try {
-    if (!env.MUSIC_BUCKET) {
-      return Response.json(
-        { error: "Music storage is not configured." },
-        { status: 500 }
-      );
-    }
-
     const listed = await env.MUSIC_BUCKET.list();
 
     const tracks = listed.objects
@@ -15,11 +7,11 @@ export async function onRequestGet({ env }) {
       .map(object => ({
         title: object.key.replace(/\.[^/.]+$/, ""),
         artist: "Dee Zambia Music",
-        url: `/api/stream/${encodeURIComponent(object.key)}`
+        url: `/api/stream?key=${encodeURIComponent(object.key)}`,
+        downloadUrl: `/api/stream?key=${encodeURIComponent(object.key)}&download=1`
       }));
 
     return Response.json({ tracks });
-
   } catch (error) {
     return Response.json(
       { error: "Unable to load music library." },
