@@ -28,8 +28,7 @@ function displayTracks(items) {
       const cover = document.createElement("img");
       cover.src = track.cover;
       cover.alt = `${track.title} cover artwork`;
-      cover.style.cssText =
-        "width:100%;max-width:220px;aspect-ratio:1;object-fit:cover;border-radius:12px;";
+      cover.className = "track-cover";
       card.appendChild(cover);
     }
 
