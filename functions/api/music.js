@@ -24,11 +24,14 @@ export async function onRequestGet({ env }) {
         }
 
         const encodedKey = encodeURIComponent(object.key);
-        const fallbackTitle = object.key.replace(/\.[^/.]+$/, "");
 
         return {
-          title: details.title || fallbackTitle,
+          title: details.title || object.key.replace(/\.[^/.]+$/, ""),
           artist: details.artist || "Dee Zambia Music",
+          bio: details.bio || "",
+          cover: details.coverKey
+            ? `/api/stream?key=${encodeURIComponent(details.coverKey)}`
+            : "",
           url: `/api/stream?key=${encodedKey}`,
           downloadUrl: `/api/stream?key=${encodedKey}&download=1`
         };
@@ -36,7 +39,6 @@ export async function onRequestGet({ env }) {
     );
 
     return Response.json({ tracks });
-
   } catch (error) {
     return Response.json(
       { error: "Unable to load music library." },
