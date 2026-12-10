@@ -50,6 +50,7 @@ function displayTracks(items) {
 
     const download = document.createElement("a");
     download.href = track.downloadUrl;
+download.download = `${track.title}.mp3`;
     download.textContent = "Download song";
     download.setAttribute("download", "");
     download.style.cssText =
