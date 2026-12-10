@@ -55,7 +55,37 @@ function displayTracks(items) {
     download.style.cssText =
       "display:inline-block;margin-top:12px;color:#d9a441;";
 
-    card.append(title, artist, bio, audio, download);
+    const share = document.createElement("button");
+    share.textContent = "Share song";
+    share.type = "button";
+    share.style.cssText =
+      "display:inline-block;margin:12px 0 0 12px;padding:10px 16px;background:#d9a441;color:#111;border:0;border-radius:8px;cursor:pointer;";
+
+    share.addEventListener("click", async () => {
+      const songLink = new URL(track.url, window.location.origin).href;
+      const shareData = {
+        title: `${track.title} - ${track.artist}`,
+        text: `Listen to ${track.title} by ${track.artist} on Dee Zambia Music Promos`,
+        url: songLink
+      };
+
+      try {
+        if (navigator.share) {
+          await navigator.share(shareData);
+        } else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(songLink);
+          share.textContent = "Link copied!";
+        } else {
+          window.prompt("Copy this song link:", songLink);
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          window.prompt("Copy this song link:", songLink);
+        }
+      }
+    });
+
+    card.append(title, artist, bio, audio, download, share);
     trackList.appendChild(card);
   });
 }
