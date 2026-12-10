@@ -173,6 +173,31 @@
           const deleteButton = document.createElement("button");
           deleteButton.textContent = "Delete song";
           deleteButton.className = "delete-button";
+          const featuredButton = document.createElement("button");
+featuredButton.textContent = "Set as Featured";
+
+featuredButton.addEventListener("click", async () => {
+  const password = prompt("Enter admin password:");
+  if (!password) return;
+
+  const form = new FormData();
+  form.append("password", password);
+  form.append("key", track.key);
+
+  manageMessage.textContent = "Updating featured song...";
+
+  try {
+    const response = await fetch("/api/feature", {
+      method: "POST",
+      body: form
+    });
+
+    const result = await response.json();
+    manageMessage.textContent = result.message || result.error;
+  } catch (error) {
+    manageMessage.textContent = "Unable to update featured song.";
+  }
+});
 
           const editForm = document.createElement("form");
           editForm.className = "edit-form";
@@ -258,8 +283,7 @@
             }
           });
 
-          item.append(title, artist, editButton, deleteButton, editForm);
-          songList.appendChild(item);
+          item.append(title, artist, featuredButton, editButton, deleteButton, editForm);
         });
 
       } catch (error) {
