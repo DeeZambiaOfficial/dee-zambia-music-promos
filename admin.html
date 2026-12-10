@@ -53,9 +53,20 @@
     <p>Administrator music upload</p>
 
     <form id="uploadForm">
-      <input type="password" name="password" placeholder="Admin password" required>
-      <input type="file" name="file" accept="audio/mpeg,audio/wav,image/jpeg,image/png,image/webp" required>
-      <button type="submit">Upload file</button>
+      <input type="password" name="password"
+        placeholder="Admin password" required>
+
+      <input type="text" name="title"
+        placeholder="Song title" maxlength="100" required>
+
+      <input type="text" name="artist"
+        placeholder="Artist name" maxlength="100" required>
+
+      <input type="file" name="file"
+        accept=".mp3,.wav,audio/mpeg,audio/wav"
+        required>
+
+      <button type="submit">Upload song</button>
     </form>
 
     <p id="message"></p>
@@ -67,7 +78,7 @@
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      message.textContent = "Uploading...";
+      message.textContent = "Uploading song...";
 
       try {
         const response = await fetch("/api/upload", {
@@ -76,7 +87,8 @@
         });
 
         const result = await response.json();
-        message.textContent = result.message || result.error || "Upload failed.";
+        message.textContent =
+          result.message || result.error || "Upload failed.";
 
         if (response.ok) form.reset();
       } catch (error) {
