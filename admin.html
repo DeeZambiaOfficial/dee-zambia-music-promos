@@ -24,7 +24,8 @@
     }
     .admin-card h1 { margin-bottom: 10px; }
     .admin-card p { color: #aaa; margin-bottom: 22px; }
-    .admin-card input {
+    .admin-card input,
+    .admin-card textarea {
       display: block;
       width: 100%;
       padding: 13px;
@@ -33,6 +34,10 @@
       border: 1px solid #444;
       background: #101014;
       color: white;
+    }
+    .admin-card textarea {
+      min-height: 110px;
+      resize: vertical;
     }
     .admin-card button {
       width: 100%;
@@ -62,9 +67,17 @@
       <input type="text" name="artist"
         placeholder="Artist name" maxlength="100" required>
 
+      <textarea name="bio"
+        placeholder="Write artist biography for this song..."
+        maxlength="1000" required></textarea>
+
+      <label>Song cover artwork</label>
+      <input type="file" name="cover"
+        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+
+      <label>Song file (MP3 or WAV)</label>
       <input type="file" name="file"
-        accept=".mp3,.wav,audio/mpeg,audio/wav"
-        required>
+        accept=".mp3,.wav,audio/mpeg,audio/wav" required>
 
       <button type="submit">Upload song</button>
     </form>
@@ -78,7 +91,7 @@
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      message.textContent = "Uploading song...";
+      message.textContent = "Uploading song and artwork...";
 
       try {
         const response = await fetch("/api/upload", {
