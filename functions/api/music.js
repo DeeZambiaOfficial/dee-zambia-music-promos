@@ -1,17 +1,42 @@
+
 export async function onRequestGet({ env }) {
   try {
     const listed = await env.MUSIC_BUCKET.list();
 
-    const tracks = listed.objects
-      .filter(object => /\.(mp3|wav)$/i.test(object.key))
-      .map(object => ({
-        title: object.key.replace(/\.[^/.]+$/, ""),
-        artist: "Dee Zambia Music",
-        url: `/api/stream?key=${encodeURIComponent(object.key)}`,
-        downloadUrl: `/api/stream?key=${encodeURIComponent(object.key)}&download=1`
-      }));
+    const audioFiles = listed.objects.filter(object =>
+      /\.(mp3|wav)$/i.test(object.key)
+    );
+
+    const tracks = await Promise.all(
+      audioFiles.map(async object => {
+        const metadata = await env.MUSIC_BUCKET.get(
+          `${object.key}.json`
+        );
+
+        let details = {};
+
+        if (metadata) {
+          try {
+            details = JSON.parse(await metadata.text());
+          } catch (error) {
+            details = {};
+          }
+        }
+
+        const encodedKey = encodeURIComponent(object.key);
+        const fallbackTitle = object.key.replace(/\.[^/.]+$/, "");
+
+        return {
+          title: details.title || fallbackTitle,
+          artist: details.artist || "Dee Zambia Music",
+          url: `/api/stream?key=${encodedKey}`,
+          downloadUrl: `/api/stream?key=${encodedKey}&download=1`
+        };
+      })
+    );
 
     return Response.json({ tracks });
+
   } catch (error) {
     return Response.json(
       { error: "Unable to load music library." },
