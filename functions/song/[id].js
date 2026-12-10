@@ -50,6 +50,26 @@ export async function onRequestGet({ params, env, request }) {
 
     const description = bio || `Listen to ${title} by ${artist} on Dee Zambia Music Promos.`;
     const pageUrl = `${origin}/song/${id}`;
+    const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "MusicRecording",
+  "name": details.title || "Untitled song",
+  "byArtist": {
+    "@type": "MusicGroup",
+    "name": details.artist || "Dee Zambia Music"
+  },
+  "description": details.bio || "",
+  "url": pageUrl,
+  "audio": {
+    "@type": "AudioObject",
+    "contentUrl": audioUrl,
+    "encodingFormat": key.endsWith(".wav") ? "audio/wav" : "audio/mpeg"
+  },
+  ...(coverUrl ? { "image": coverUrl } : {})
+};
+
+const structuredDataScript = JSON.stringify(structuredData)
+  .replace(/</g, "\\u003c");
 
     return new Response(`<!DOCTYPE html>
 <html lang="en">
@@ -64,6 +84,7 @@ export async function onRequestGet({ params, env, request }) {
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${pageUrl}">
 ${coverUrl ? `<meta property="og:image" content="${coverUrl}">` : ""}
+<script type="application/ld+json">${structuredDataScript}</script>
 </head>
 <body style="margin:0;padding:30px 16px;background:#101014;color:white;font-family:Arial,sans-serif;text-align:center">
 <main style="max-width:650px;margin:auto">
