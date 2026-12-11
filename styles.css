@@ -251,5 +251,76 @@ footer {
 .outline:hover {
   border-color: #B58A45;
 }
+/* PREMIUM MUSIC DISCOVERY SECTION */
+.magazine-section {
+  padding: 90px 7%;
+  background: #0b0b0b;
+  border-top: 1px solid rgba(181,138,69,.2);
+}
 
+.magazine-section > h2 {
+  font-size: clamp(30px, 5vw, 54px);
+  margin: 15px 0;
+  color: #f5f3ef;
+}
+
+.magazine-section > h2 em {
+  color: #B58A45;
+}
+
+.magazine-section > p {
+  color: #aaa49a;
+  max-width: 600px;
+  line-height: 1.8;
+}
+
+.magazine-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 35px;
+}
+
+.magazine-card {
+  display: block;
+  min-height: 220px;
+  padding: 28px;
+  text-decoration: none;
+  color: #f5f3ef;
+  background: linear-gradient(145deg, #191714, #101010);
+  border: 1px solid rgba(181,138,69,.25);
+  border-radius: 16px;
+  transition: .3s ease;
+}
+
+.magazine-card:hover {
+  transform: translateY(-6px);
+  border-color: #B58A45;
+}
+
+.magazine-card span {
+  color: #B58A45;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.magazine-card h3 {
+  font-size: 25px;
+  line-height: 1.3;
+  margin: 35px 0 12px;
+}
+
+.magazine-card p {
+  color: #aaa49a;
+}
+
+@media (max-width: 700px) {
+  .magazine-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .magazine-section {
+    padding: 60px 6%;
+  }
+}
 
