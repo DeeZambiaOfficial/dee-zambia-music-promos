@@ -89,3 +89,167 @@ footer{border-top:1px solid var(--line);padding:25px 7.2%;display:flex;align-ite
   }
 }
 
+/* DEE ZAMBIA - PREMIUM BLACK & GOLD THEME */
+
+:root {
+  --bg: #080808;
+  --panel: #141414;
+  --text: #f5f3ef;
+  --muted: #aaa49a;
+  --lime: #B58A45;
+  --line: rgba(181,138,69,.22);
+}
+
+/* Background and atmosphere */
+body {
+  background: #080808;
+  color: #f5f3ef;
+}
+
+.ambient-one,
+.ambient-two {
+  background: #B58A45;
+}
+
+/* Navigation */
+.topbar {
+  background: rgba(8,8,8,.94);
+  border-bottom-color: rgba(181,138,69,.2);
+}
+
+.brand-mark {
+  background: #B58A45;
+  color: #080808;
+}
+
+.nav a:hover,
+.nav .active,
+.submit-link span {
+  color: #B58A45;
+}
+
+/* Hero section */
+.eyebrow {
+  color: #B58A45;
+}
+
+.live-dot,
+.equalizer i {
+  background: #B58A45;
+}
+
+.live-dot {
+  box-shadow: 0 0 12px #B58A45;
+}
+
+h1 em,
+h2 em {
+  color: #B58A45;
+}
+
+.primary {
+  background: #B58A45;
+  color: #080808;
+}
+
+.art-glow {
+  background: #B58A45;
+}
+
+.disc-label {
+  background: #B58A45;
+  color: #080808;
+  box-shadow: 0 0 35px #B58A4540;
+}
+
+.tag-top b,
+.tag-bottom span {
+  color: #B58A45;
+}
+
+/* Featured music */
+.feature-card {
+  background: linear-gradient(110deg,#191714,#111111);
+  border-color: rgba(181,138,69,.2);
+}
+
+.feature-cover {
+  background: radial-gradient(
+    circle at 70% 30%,
+    #5c4627,
+    #252019 42%,
+    #111111 78%
+  );
+}
+
+.feature-cover:before,
+.feature-cover:after {
+  border-color: #B58A4540;
+}
+
+.cover-symbol {
+  color: #C49A59;
+}
+
+.pill {
+  color: #C49A59;
+  border-color: #B58A4566;
+}
+
+.outline span {
+  color: #C49A59;
+}
+
+/* Music search and cards */
+.search {
+  background: #151515;
+  border-color: rgba(181,138,69,.2);
+}
+
+.track-list > * {
+  background: #151515;
+  border-color: rgba(181,138,69,.2);
+}
+
+.empty-icon {
+  background: #B58A4520;
+  color: #C49A59;
+}
+
+/* Music submission banner */
+.submit-banner {
+  background: linear-gradient(120deg,#A77A38,#C09A60);
+  color: #080808;
+}
+
+.submit-banner .eyebrow {
+  color: #292016;
+}
+
+.light {
+  background: #080808;
+  color: #fff;
+}
+
+.light span {
+  color: #C49A59;
+}
+
+/* Footer */
+footer {
+  border-top-color: rgba(181,138,69,.2);
+}
+
+/* Gold hover effects */
+.button,
+.submit-link,
+.track-list button {
+  transition: all .25s ease;
+}
+
+.submit-link:hover,
+.outline:hover {
+  border-color: #B58A45;
+}
+
+
