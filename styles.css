@@ -294,24 +294,164 @@ h1 {
 
 .art-glow {
   position: absolute;
-  width: 310px;
-  height: 310px;
-  background: var(--gold);
-  opacity: .11;
-  filter: blur(75px);
+}
+
+/* =========================================
+   PREMIUM EDITORIAL HERO
+========================================= */
+
+.hero {
+  min-height: 570px;
+  display: grid;
+  grid-template-columns: 1.08fr .92fr;
+  align-items: center;
+  gap: 35px;
+  padding: 75px 0 85px;
+}
+
+.eyebrow {
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  font-weight: 700;
+  color: var(--gold-light);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--gold-light);
+  border-radius: 50%;
+  box-shadow: 0 0 14px var(--gold);
+}
+
+.hero h1 {
+  font: 700 clamp(52px, 6.5vw, 84px)/.99 var(--display);
+  letter-spacing: -4.5px;
+  margin: 27px 0 23px;
+}
+
+.hero h1 em {
+  color: var(--gold-light);
+  font-style: normal;
+}
+
+.hero-copy > p {
+  max-width: 440px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.95;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-top: 34px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 16px 21px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  transition: .25s;
+}
+
+.button:hover {
+  transform: translateY(-3px);
+}
+
+.primary {
+  background: linear-gradient(135deg, #C49A59, #A87937);
+  color: #080808;
+}
+
+.text-link {
+  font-size: 11px;
+  color: var(--muted);
+  transition: color .25s;
+}
+
+.text-link:hover {
+  color: var(--gold-light);
+}
+
+.hero-note {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: #858078;
+  font-size: 8px;
+  letter-spacing: 2.2px;
+  margin-top: 58px;
+}
+
+.equalizer {
+  height: 17px;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.equalizer i {
+  width: 2px;
+  height: 8px;
+  background: var(--gold-light);
+  border-radius: 2px;
+}
+
+.equalizer i:nth-child(2),
+.equalizer i:nth-child(4) {
+  height: 15px;
+}
+
+.equalizer i:nth-child(3) {
+  height: 11px;
+}
+
+/* PREMIUM VINYL ARTWORK */
+
+.hero-art {
+  height: 420px;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.art-glow {
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  background: #B58A45;
+  opacity: .14;
+  filter: blur(85px);
   border-radius: 50%;
 }
 
 .hero-disc {
-  width: min(330px,75vw);
+  width: min(350px, 78vw);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: repeating-radial-gradient(
-    circle at center,
-    #252525 0 2px,
-    #111 3px 5px
-  );
-  box-shadow: 0 35px 70px #0009, 0 0 0 1px #ffffff18;
+  background:
+    radial-gradient(circle at 35% 28%, #ffffff13, transparent 35%),
+    repeating-radial-gradient(
+      circle at center,
+      #303030 0px,
+      #151515 2px,
+      #090909 4px,
+      #242424 5px
+    );
+  box-shadow:
+    0 35px 75px #000b,
+    0 0 0 1px #ffffff20,
+    inset 0 0 35px #000;
   display: grid;
   place-items: center;
   animation: float 7s ease-in-out infinite;
@@ -321,50 +461,73 @@ h1 {
 .hero-disc:before {
   content: "";
   position: absolute;
-  inset: 12%;
+  inset: 10%;
   border-radius: 50%;
-  border: 1px solid #ffffff13;
+  border: 1px solid #ffffff18;
+  box-shadow: 0 0 20px #ffffff08;
+}
+
+.hero-disc:after {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  border: 1px solid #ffffff0b;
+  background: linear-gradient(
+    135deg,
+    #ffffff0b,
+    transparent 35%,
+    transparent 65%,
+    #ffffff08
+  );
+  pointer-events: none;
 }
 
 .disc-label {
-  width: 34%;
+  width: 35%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--gold);
+  background:
+    radial-gradient(circle at 35% 30%, #D1AE76, #B58A45 65%, #805A2D);
   color: #080808;
   display: grid;
   place-content: center;
   text-align: center;
-  font: 700 33px var(--display);
+  font: 700 36px var(--display);
   line-height: .9;
-  box-shadow: 0 0 40px #B58A4540;
+  box-shadow:
+    0 0 40px #B58A4540,
+    inset 0 0 0 5px #ffffff12;
+  position: relative;
+  z-index: 1;
 }
 
 .disc-label small {
   font: 700 8px var(--body);
   letter-spacing: 3px;
-  margin-top: 6px;
+  margin-top: 7px;
 }
 
 .floating-tag {
   position: absolute;
-  background: #1b1916;
-  border: 1px solid var(--line);
-  padding: 12px 16px;
-  border-radius: 6px;
+  background: linear-gradient(145deg, #1d1a16, #111);
+  border: 1px solid rgba(181,138,69,.28);
+  padding: 13px 17px;
+  border-radius: 5px;
   font-size: 9px;
-  letter-spacing: 1px;
-  box-shadow: 0 12px 30px #0006;
+  letter-spacing: 1.2px;
+  box-shadow: 0 15px 35px #0009;
+  z-index: 2;
 }
 
 .tag-top {
-  top: 45px;
-  right: 2%;
+  top: 35px;
+  right: 0;
 }
 
 .tag-top b,
 .tag-bottom span {
-  color: var(--gold);
+  color: var(--gold-light);
 }
 
 .tag-top b {
@@ -372,7 +535,7 @@ h1 {
 }
 
 .tag-bottom {
-  bottom: 45px;
+  bottom: 35px;
   left: 0;
   color: var(--muted);
 }
@@ -381,6 +544,7 @@ h1 {
   font-size: 17px;
   margin-right: 8px;
 }
+
 
 /* GENERAL SECTION HEADINGS */
 
@@ -977,10 +1141,10 @@ footer p {
     justify-content: center;
   }
 
-  h1 {
-    font-size: clamp(45px,12vw,58px);
-    letter-spacing: -3px;
-  }
+  .hero h1 {
+  font-size: clamp(42px, 11vw, 58px);
+  letter-spacing: -3px;
+}
 
   .hero-copy > p {
     margin-left: auto;
