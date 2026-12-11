@@ -843,11 +843,12 @@ h1 {
   color: #77747d;
 }
 
-/* MUSIC CARDS */
+
+/* PREMIUM MUSIC CARDS */
 
 .track-list {
   display: grid;
-  grid-template-columns: repeat(4,minmax(0,1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
   border: none;
   align-items: start;
@@ -855,11 +856,18 @@ h1 {
 
 .track-list > * {
   min-width: 0;
-  padding: 12px;
+  padding: 13px;
   overflow: hidden;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 11px;
+  background: linear-gradient(145deg, #191714, #101010);
+  border: 1px solid rgba(181,138,69,.18);
+  border-radius: 12px;
+  transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+}
+
+.track-list > *:hover {
+  transform: translateY(-5px);
+  border-color: rgba(196,154,89,.65);
+  box-shadow: 0 15px 35px rgba(0,0,0,.35);
 }
 
 .track-list img {
@@ -868,22 +876,25 @@ h1 {
   aspect-ratio: 1 / 1;
   height: auto;
   object-fit: cover;
-  border-radius: 7px;
+  border-radius: 8px;
 }
 
 .track-list h3 {
-  font-size: 14px;
-  margin: 12px 0 6px;
+  font: 600 14px/1.4 var(--display);
+  color: var(--text);
+  margin: 13px 0 6px;
   overflow-wrap: anywhere;
 }
 
 .track-list p {
   font-size: 11px;
   color: var(--muted);
+  line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
 .track-list audio {
+  display: block;
   width: 100%;
   max-width: 100%;
 }
@@ -898,6 +909,8 @@ h1 {
   background: transparent;
   border: none;
   padding: 45px 15px;
+  box-shadow: none;
+  transform: none;
 }
 
 .empty-state {
@@ -928,6 +941,7 @@ h1 {
   font-size: 11px;
   line-height: 1.7;
 }
+
 
 .library-note {
   font-size: 9px;
