@@ -51,162 +51,31 @@
   border: 1px solid rgba(181, 138, 69, 0.35);
   box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
 }
-    .about-section {
-      padding: 85px 7%;
-      display: grid;
-      grid-template-columns: minmax(220px, 0.8fr) 1.2fr;
-      gap: 55px;
-      align-items: center;
-      background: rgba(255,255,255,0.025);
-      border-top: 1px solid rgba(255,255,255,0.06);
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
-    .about-photo-container {
-  width: 100%;
-  max-width: 320px;
-  margin: 0 auto;
-}
-    .about-photo {
-  width: 100%;
-  max-width: 140px;
-  height: auto;
-  aspect-ratio: auto;
-  object-fit: contain;
-  object-position: center;
-  border-radius: 20px;
-  border: 2px solid #B58A45;
-  box-shadow: 0 20px 55px rgba(0,0,0,.35);
-}
-    .about-copy h2 {
-      font-size: clamp(30px, 4vw, 48px);
-      margin: 12px 0;
-    }
-    .about-copy p {
-      color: #aaa;
-      line-height: 1.8;
-      max-width: 650px;
-    }
-    .about-roles {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 22px;
-    }
-    .about-roles span {
-      padding: 10px 15px;
-      border: 1px solid rgba(217,164,65,.5);
-      border-radius: 30px;
-      color: #d9a441;
-      font-size: 13px;
-    }
-    
-
-@media (max-width: 700px) {
-  .about-section {
-    grid-template-columns: 145px minmax(0, 1fr);
-    gap: 18px;
-    padding: 45px 5%;
-    align-items: start;
-  }
-
-  .about-photo-container {
-
+   /* Compact About Dee Zambia section */
 .about-section {
-  max-width: 1100px;
-  margin: 30px auto 20px;
-  padding: 20px 25px;
-  display: grid;
-  grid-template-columns: 90px 1fr;
-  gap: 20px;
-  align-items: center;
-  background: linear-gradient(145deg, #151515, #090909);
-  border: 1px solid rgba(181, 138, 69, 0.3);
-  border-radius: 16px;
-}
-
-.about-photo-container {
-
-.about-section {
-  max-width: 1000px;
-  margin: 15px auto;
-  padding: 12px 18px;
-  display: grid;
-  grid-template-columns: 55px 1fr;
-  gap: 12px;
-  align-items: center;
-  background: #111111;
-  border: 1px solid rgba(181, 138, 69, 0.25);
-  border-radius: 12px;
-}
-
-.about-photo-container {
-  width: 55px;
-  margin: 0;
-}
-
-.about-photo {
-  display: block;
-  width: 55px;
-  height: 55px;
-  object-fit: cover;
-  border-radius: 8px;
-  border: 1px solid #B58A45;
-}
-
-.about-copy h2 {
-  font-size: 17px;
-  margin: 3px 0;
-}
-
-.about-copy p {
-  color: #aaa;
-  font-size: 10px;
-  line-height: 1.4;
-  margin: 3px 0;
-}
-
-.about-roles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 6px;
-}
-
-.about-roles span {
-  padding: 3px 7px;
-  border: 1px solid rgba(181, 138, 69, 0.4);
-  border-radius: 15px;
-  color: #d9a441;
-  font-size: 9px;
-}
-
-/* COMPACT ABOUT DEE ZAMBIA PROFILE */
-.about-section {
-  max-width: 1000px;
-  width: calc(100% - 30px);
-  margin: 15px auto;
-  padding: 12px 16px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 18px;
+  max-width: 1000px;
+  margin: 25px auto;
+  padding: 18px;
   box-sizing: border-box;
-  background: #111;
-  border: 1px solid rgba(181, 138, 69, 0.25);
-  border-radius: 12px;
+  background: #15151d;
+  border: 1px solid rgba(181, 138, 69, 0.3);
+  border-radius: 14px;
 }
 
 .about-photo-container {
-  flex: 0 0 55px;
-  width: 55px;
-  margin: 0;
+  flex: 0 0 75px;
+  width: 75px;
 }
 
 .about-photo {
   display: block;
-  width: 55px;
-  height: 55px;
-  object-fit: cover;
-  border-radius: 8px;
+  width: 75px;
+  height: 75px;
+  object-fit: contain;
+  border-radius: 10px;
   border: 1px solid #B58A45;
 }
 
@@ -216,60 +85,70 @@
 }
 
 .about-copy h2 {
-  font-size: 17px;
-  margin: 3px 0;
+  margin: 5px 0;
+  font-size: 20px;
 }
 
 .about-copy p {
-  color: #aaa;
-  font-size: 10px;
-  line-height: 1.4;
-  margin: 3px 0;
+  margin: 5px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #bbb;
 }
 
 .about-roles {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 6px;
+  gap: 6px;
+  margin-top: 8px;
 }
 
 .about-roles span {
-  padding: 3px 7px;
-  border: 1px solid rgba(181, 138, 69, 0.4);
-  border-radius: 15px;
-  color: #d9a441;
-  font-size: 9px;
+  font-size: 10px;
+  padding: 4px 8px;
+  border: 1px solid #B58A45;
+  border-radius: 20px;
+  color: #B58A45;
 }
 
 @media (max-width: 700px) {
   .about-section {
-    padding: 10px;
-    gap: 10px;
+    gap: 12px;
+    margin: 15px;
+    padding: 12px;
   }
 
   .about-photo-container,
   .about-photo {
-    width: 50px;
+    width: 55px;
   }
 
   .about-photo-container {
-    flex-basis: 50px;
+    flex-basis: 55px;
   }
 
   .about-photo {
-    height: 50px;
+    height: 55px;
   }
 
   .about-copy h2 {
-    font-size: 15px;
+    font-size: 16px;
   }
 
   .about-copy p {
-    font-size: 9px;
-    line-height: 1.35;
+    font-size: 11px;
   }
-}
+} 
+
+
+
+
+
+
+
+
+
+
 
 .featured-music {
   max-width: 1100px;
@@ -314,26 +193,7 @@
   background: #22222c;
 }
 
-/* Final compact About section */
-.about-section {
-  padding: 8px 14px !important;
-  margin: 10px auto !important;
-  min-height: 0 !important;
-  gap: 10px !important;
-  align-items: center !important;
-}
 
-.about-copy p {
-  margin: 2px 0 !important;
-}
-
-.about-roles {
-  margin-top: 4px !important;
-}
-
-.about-roles span {
-  padding: 2px 7px !important;
-  }
   
   </style>
  <script type="application/ld+json">
@@ -345,58 +205,7 @@
   "description": "Discover, stream and download music on Dee Zambia Music Promos."
 }
 
-/* Slim About Dee Zambia bar */
-.about-section {
-  display: flex !important;
-  align-items: center !important;
-  gap: 12px !important;
-  width: calc(100% - 30px) !important;
-  max-width: 1000px !important;
-  height: auto !important;
-  min-height: 0 !important;
-  padding: 10px 14px !important;
-  margin: 10px auto !important;
-  box-sizing: border-box !important;
-}
 
-.about-photo-container {
-  flex: 0 0 45px !important;
-  width: 45px !important;
-  max-width: 45px !important;
-}
-
-.about-photo {
-  width: 45px !important;
-  height: 45px !important;
-  object-fit: cover !important;
-  border-radius: 8px !important;
-}
-
-.about-copy {
-  flex: 1 !important;
-  min-width: 0 !important;
-}
-
-.about-copy h2 {
-  font-size: 16px !important;
-  margin: 2px 0 !important;
-}
-
-.about-copy p {
-  font-size: 10px !important;
-  line-height: 1.35 !important;
-  margin: 3px 0 !important;
-}
-
-.about-roles {
-  margin-top: 4px !important;
-  gap: 5px !important;
-}
-
-.about-roles span {
-  padding: 2px 6px !important;
-  font-size: 9px !important;
-}
 
  </script> 
 </head>
@@ -543,23 +352,13 @@
         <div class="eyebrow">ARE YOU AN ARTIST?</div>
         <p>Contact Dee Zambia MusiccPromos:</p>
         <p>Email: danielnyiro2@gmail.com</p>
-        <p>WhatsApp: <a href="http://wa.me/260976179954"_blank">+260 976 179 954</a></p>
+        <p>WhatsApp: <a href="https://wa.me/260976179954" target="_blank" rel="noopener">+260 976 179 954</a></p>
         <h2>Let the world<br>hear your sound.</h2>
         <p>Send your music for promotion and feature consideration.</p>
       </div>
       <a class="button light" href="mailto:danielnyiro2@gmail.com?subject=Music%20submission">Submit your music <span>↗</span></a>
     </section>
-    <section class="featured-music">
-  <div class="featured-header">
-    <span>DEE ZAMBIA MUSIC</span>
-    <h2>Featured Music</h2>
-    <p>Discover the latest featured tracks.</p>
-  </div>
-
-  <div id="featuredSong">
-    <p>Featured songs will appear here.</p>
-  </div>
-</section>
+    
   
 </main>
 
@@ -576,17 +375,11 @@
   <div class="about-copy">
     <div class="eyebrow">GET TO KNOW THE CREATOR</div>
     <h2>About <em>Dee Zambia</em></h2>
+    
     <p>
-      Dee Zambia is a creative professional working in music production,
-      videography and graphic design. Through creativity and visual
-      storytelling, Dee Zambia brings ideas to life and supports the
-      growth of music and creative talent.
-    </p>
-    <p>
-      Dee Zambia Music Promos is a platform created to showcase music,
-      promote artists and give listeners a place to discover, stream
-      and download music.
-    </p>
+  Music, creativity and visual storytelling — promoting artists
+  and connecting listeners with fresh sounds.
+</p>
     <div class="about-roles">
       <span>Music Producer</span>
       <span>Videographer</span>
