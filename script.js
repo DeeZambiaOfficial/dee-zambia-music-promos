@@ -8,6 +8,7 @@ const searchInput = document.getElementById("searchInput");
 let tracks = [];
 let featuredKey = "";
 
+
 function displayTracks(items) {
   trackList.innerHTML = "";
 
@@ -21,75 +22,75 @@ function displayTracks(items) {
   }
 
   items.forEach(track => {
-    const card = document.createElement("div");
-    card.className = "track-card";
+    const card = document.createElement("a");
+    const songId = String(track.key || "").replace(/\.(mp3|wav)$/i, "");
 
-    if (track.cover) {
-      const cover = document.createElement("img");
-      cover.src = track.cover;
-      cover.alt = `${track.title} cover artwork`;
-      cover.className = "track-cover";
-      card.appendChild(cover);
-    }
+    card.className = "track-card";
+    card.href = `/song/${encodeURIComponent(songId)}`;
+    card.style.cssText = `
+      display:flex;
+      align-items:center;
+      gap:16px;
+      padding:14px;
+      margin-bottom:12px;
+      text-decoration:none;
+      color:inherit;
+      cursor:pointer;
+    `;
+
+    const cover = document.createElement("img");
+    cover.src = track.cover || "";
+    cover.alt = `${track.title} cover artwork`;
+    cover.className = "track-cover";
+    cover.style.cssText = `
+      width:82px;
+      height:82px;
+      min-width:82px;
+      object-fit:cover;
+      border-radius:10px;
+    `;
+
+    const info = document.createElement("div");
+    info.style.cssText = `
+      flex:1;
+      min-width:0;
+    `;
 
     const title = document.createElement("h3");
     title.textContent = track.title;
+    title.style.cssText = `
+      margin:0 0 7px;
+      font-size:16px;
+      color:#f5f3ef;
+    `;
 
     const artist = document.createElement("p");
     artist.textContent = track.artist;
+    artist.style.cssText = `
+      margin:0;
+      font-size:13px;
+      color:#aaa49a;
+    `;
 
-    const bio = document.createElement("p");
-    bio.textContent = track.bio;
-    bio.style.cssText = "color:#aaa;line-height:1.6;";
+    const arrow = document.createElement("span");
+    arrow.textContent = "›";
+    arrow.style.cssText = `
+      font-size:28px;
+      color:#C49A59;
+      padding:0 5px;
+    `;
 
-    const audio = document.createElement("audio");
-    audio.controls = true;
-    audio.preload = "none";
-    audio.src = track.url;
-    audio.style.width = "100%";
+    info.append(title, artist);
 
-    const download = document.createElement("a");
-    download.href = track.downloadUrl;
-download.download = `${track.title}.mp3`;
-    download.textContent = "Download song";
-    download.setAttribute("download", "");
-    download.style.cssText =
-      "display:inline-block;margin-top:12px;color:#d9a441;";
+    if (track.cover) {
+      card.append(cover);
+    }
 
-    const share = document.createElement("button");
-    share.textContent = "Share song";
-    share.type = "button";
-    share.style.cssText =
-      "display:inline-block;margin:12px 0 0 12px;padding:10px 16px;background:#d9a441;color:#111;border:0;border-radius:8px;cursor:pointer;";
-
-    share.addEventListener("click", async () => {
-      const songLink = `${window.location.origin}/song/${track.key.replace(/\.(mp3|wav)$/i, "")}`;
-      const shareData = {
-        title: `${track.title} - ${track.artist}`,
-        text: `Listen to ${track.title} by ${track.artist} on Dee Zambia Music Promos`,
-        url: songLink
-      };
-
-      try {
-        if (navigator.share) {
-          await navigator.share(shareData);
-        } else if (navigator.clipboard) {
-          await navigator.clipboard.writeText(songLink);
-          share.textContent = "Link copied!";
-        } else {
-          window.prompt("Copy this song link:", songLink);
-        }
-      } catch (error) {
-        if (error.name !== "AbortError") {
-          window.prompt("Copy this song link:", songLink);
-        }
-      }
-    });
-
-    card.append(title, artist, bio, audio, download, share);
+    card.append(info, arrow);
     trackList.appendChild(card);
   });
 }
+
 function displayFeaturedMusic(items) {
   const featured = document.getElementById("featuredSong");
 
