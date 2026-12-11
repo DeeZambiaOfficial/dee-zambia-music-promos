@@ -183,13 +183,13 @@ if (menuToggle && siteNav) {
   });
 
   // Close menu after selecting a navigation link
-  siteNav.querySelectorAll("a").forEach(link => {
-    link.addEventListener("click", () => {
-      siteNav.classList.remove("open");
-      menuToggle.setAttribute("aria-expanded", "false");
-      menuToggle.setAttribute("aria-label", "Open navigation menu");
-    });
-  });
+  siteNav.addEventListener("click", (event) => {
+  if (event.target.closest("a")) {
+    siteNav.classList.remove("open");
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Open navigation menu");
+  }
+});
 
   // Close menu when pressing Escape
   document.addEventListener("keydown", event => {
