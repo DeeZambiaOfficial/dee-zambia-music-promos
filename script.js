@@ -52,9 +52,15 @@ function displayTracks(items) {
 
     const info = document.createElement("div");
     info.style.cssText = `
-      flex:1;
-      min-width:0;
-    `;
+  flex:1 1 auto;
+  min-width:0;
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  text-align:left;
+  overflow:hidden;
+`;
 
     const title = document.createElement("h3");
     title.textContent = track.title;
