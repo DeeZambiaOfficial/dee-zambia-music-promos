@@ -65,18 +65,26 @@ function displayTracks(items) {
     const title = document.createElement("h3");
     title.textContent = track.title;
     title.style.cssText = `
-      margin:0 0 7px;
-      font-size:16px;
-      color:#f5f3ef;
-    `;
+  margin:0 0 7px;
+  font-size:16px;
+  color:#f5f3ef;
+  white-space:normal;
+  word-break:normal;
+  overflow-wrap:break-word;
+  line-height:1.4;
+`;
 
     const artist = document.createElement("p");
     artist.textContent = track.artist;
     artist.style.cssText = `
-      margin:0;
-      font-size:13px;
-      color:#aaa49a;
-    `;
+  margin:0;
+  font-size:13px;
+  color:#aaa49a;
+  white-space:normal;
+  word-break:normal;
+  overflow-wrap:break-word;
+  line-height:1.5;
+`;
 
     const arrow = document.createElement("span");
     arrow.textContent = "›";
