@@ -125,73 +125,88 @@
 }
 
 .about-photo-container {
-  width: 90px;
+
+.about-section {
+  max-width: 1000px;
+  margin: 15px auto;
+  padding: 12px 18px;
+  display: grid;
+  grid-template-columns: 55px 1fr;
+  gap: 12px;
+  align-items: center;
+  background: #111111;
+  border: 1px solid rgba(181, 138, 69, 0.25);
+  border-radius: 12px;
+}
+
+.about-photo-container {
+  width: 55px;
   margin: 0;
 }
 
 .about-photo {
   display: block;
-  width: 90px;
-  height: 90px;
+  width: 55px;
+  height: 55px;
   object-fit: cover;
-  object-position: center;
-  border-radius: 12px;
+  border-radius: 8px;
   border: 1px solid #B58A45;
 }
 
 .about-copy h2 {
-  font-size: 23px;
-  margin: 5px 0 8px;
+  font-size: 17px;
+  margin: 3px 0;
 }
 
 .about-copy p {
   color: #aaa;
-  font-size: 12px;
-  line-height: 1.6;
-  margin: 5px 0;
+  font-size: 10px;
+  line-height: 1.4;
+  margin: 3px 0;
 }
 
 .about-roles {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
+  gap: 5px;
+  margin-top: 6px;
 }
 
 .about-roles span {
-  padding: 5px 10px;
+  padding: 3px 7px;
   border: 1px solid rgba(181, 138, 69, 0.4);
-  border-radius: 20px;
+  border-radius: 15px;
   color: #d9a441;
-  font-size: 10px;
+  font-size: 9px;
 }
 
 @media (max-width: 700px) {
   .about-section {
-    grid-template-columns: 75px 1fr;
-    gap: 12px;
-    padding: 15px;
-    margin: 20px 12px;
+    grid-template-columns: 50px 1fr;
+    gap: 10px;
+    padding: 10px;
+    margin: 12px;
   }
 
   .about-photo-container,
   .about-photo {
-    width: 75px;
+    width: 50px;
   }
 
   .about-photo {
-    height: 75px;
+    height: 50px;
   }
 
   .about-copy h2 {
-    font-size: 19px;
+    font-size: 15px;
   }
 
   .about-copy p {
-    font-size: 11px;
-    line-height: 1.5;
-    }
+    font-size: 9px;
+    line-height: 1.35;
+  }
 }
+
 
 .featured-music {
   max-width: 1100px;
