@@ -4,6 +4,7 @@ if (year) year.textContent = new Date().getFullYear();
 
 const trackList = document.getElementById("trackList");
 const searchInput = document.getElementById("searchInput");
+console.log("SEARCH BAR DETECTED:", !!searchInput);
 
 let tracks = [];
 let featuredKey = "";
