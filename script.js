@@ -168,16 +168,22 @@ async function loadMusic() {
   }
 }
 
+
 if (searchInput) {
   searchInput.addEventListener("input", () => {
-    const query = searchInput.value.toLowerCase().trim();
+    const query = searchInput.value.trim().toLowerCase();
 
-    displayTracks(tracks.filter(track =>
-      track.title.toLowerCase().includes(query) ||
-      track.artist.toLowerCase().includes(query)
-    ));
+    const filteredTracks = tracks.filter(track => {
+      const title = String(track.title || "").toLowerCase();
+      const artist = String(track.artist || "").toLowerCase();
+
+      return title.includes(query) || artist.includes(query);
+    });
+
+    displayTracks(filteredTracks);
   });
 }
+
 
 loadMusic();
 
