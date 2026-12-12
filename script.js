@@ -28,27 +28,31 @@ function displayTracks(items) {
     card.className = "track-card";
     card.href = `/song/${encodeURIComponent(songId)}`;
     card.style.cssText = `
-      display:flex;
-      align-items:center;
-      gap:16px;
-      padding:14px;
-      margin-bottom:12px;
-      text-decoration:none;
-      color:inherit;
-      cursor:pointer;
-    `;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  width:100%;
+  box-sizing:border-box;
+  gap:16px;
+  padding:14px;
+  margin-bottom:12px;
+  text-decoration:none;
+  color:inherit;
+  cursor:pointer;
+`;
 
     const cover = document.createElement("img");
     cover.src = track.cover || "";
     cover.alt = `${track.title} cover artwork`;
     cover.className = "track-cover";
     cover.style.cssText = `
-      width:82px;
-      height:82px;
-      min-width:82px;
-      object-fit:cover;
-      border-radius:10px;
-    `;
+  width:82px;
+  height:82px;
+  min-width:82px;
+  flex:0 0 82px;
+  object-fit:cover;
+  border-radius:10px;
+`;
 
     const info = document.createElement("div");
     info.style.cssText = `
