@@ -90,7 +90,13 @@ function displayTracks(items) {
   overflow-wrap:break-word;
   line-height:1.5;
 `;
-
+const plays = document.createElement("p");
+plays.textContent = `${Number(track.plays || 0)} plays`;
+plays.style.cssText = `
+  margin:5px 0 0;
+  font-size:12px;
+  color:#C49A59;
+`;
     const arrow = document.createElement("span");
     arrow.textContent = "›";
     arrow.style.cssText = `
@@ -99,7 +105,7 @@ function displayTracks(items) {
       padding:0 5px;
     `;
 
-    info.append(title, artist);
+    info.append(title, artist, plays);
 
     if (track.cover) {
       card.append(cover);
