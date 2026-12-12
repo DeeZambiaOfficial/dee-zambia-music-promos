@@ -1117,14 +1117,20 @@ footer p {
   .topbar {
     padding-left: 5%;
     padding-right: 5%;
-     .magazine-card {
-  min-height: 75px;
-  padding: 12px 4px;
-}
+  }
 
-.magazine-card h3 {
-  font-size: 12px;
-}
+  .magazine-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .magazine-card {
+    min-height: 75px;
+    padding: 12px 4px;
+  }
+
+  .magazine-card h3 {
+    font-size: 12px;
   }
 
   .nav {
@@ -1233,22 +1239,20 @@ footer p {
     padding: 15px;
   }
 
-  .magazine-section {
-    padding: 55px 0;
-  }
-
   .magazine-grid {
-    grid-template-columns: 1fr;
-    gap: 13px;
-  }
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+}
 
-  .magazine-card {
-    min-height: 175px;
-  }
+.magazine-card {
+  min-height: 75px;
+  padding: 12px 4px;
+}
 
-  .magazine-card h3 {
-    margin-top: 23px;
-  }
+.magazine-card h3 {
+  font-size: 11px;
+  margin-top: 8px;
+}
 
   #trending {
     padding-top: 50px;
