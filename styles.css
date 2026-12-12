@@ -1122,9 +1122,7 @@ footer p {
     padding: 0 5%;
   }
 
-  .track-list {
-    grid-template-columns: repeat(3,minmax(0,1fr));
-  }
+  
 
   .magazine-grid {
     gap: 13px;
@@ -1271,9 +1269,11 @@ footer p {
   }
 
   .track-list {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 12px;
-  }
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
 
   .track-list > * {
     padding: 8px;
