@@ -46,8 +46,9 @@ export async function onRequestGet({ params, env, request }) {
     const pageUrl = `${origin}/song/${id}`;
 
     const audioUrl = `${origin}/api/stream?key=${encodeURIComponent(key)}`;
-    const downloadUrl = `${origin}/api/stream?key=${encodeURIComponent(key)}&download=1`;
+    const downloadName = (details.artist || "Dee Zambia Music") + " - " + (details.title || "Untitled song");
 
+const downloadUrl = `${origin}/api/stream?key=${encodeURIComponent(key)}&download=1&filename=${encodeURIComponent(downloadName)}`;
     const coverUrl = details.coverKey
       ? `${origin}/api/stream?key=${encodeURIComponent(details.coverKey)}`
       : "";
