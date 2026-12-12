@@ -16,8 +16,15 @@ export async function onRequestGet({ request, env }) {
       return new Response("Music file not found.", { status: 404 });
     }
 
+    const extension = key.split(".").pop().toLowerCase();
+
+    const contentType = extension === "wav"
+      ? "audio/wav"
+      : "audio/mpeg";
+
     const headers = new Headers();
-    headers.set("Content-Type", "audio/mpeg");
+
+    headers.set("Content-Type", contentType);
     headers.set("Accept-Ranges", "bytes");
     headers.set("Cache-Control", "public, max-age=3600");
 
@@ -29,13 +36,14 @@ export async function onRequestGet({ request, env }) {
 
       headers.set(
         "Content-Disposition",
-        `attachment; filename="${songName}.mp3"`
+        `attachment; filename="${songName}.${extension}"`
       );
     } else {
       headers.set("Content-Disposition", "inline");
     }
 
     return new Response(object.body, { headers });
+
   } catch (error) {
     return new Response("Unable to stream music.", { status: 500 });
   }
