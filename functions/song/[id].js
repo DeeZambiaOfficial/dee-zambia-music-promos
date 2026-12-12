@@ -387,31 +387,6 @@ if (audioPlayer) {
   });
 }
 ;
-const audioPlayer = document.querySelector("audio");
-let playCounted = false;
-
-if (audioPlayer) {
-  audioPlayer.addEventListener("playing", async () => {
-    if (playCounted) return;
-
-    playCounted = true;
-
-    try {
-      const response = await fetch(
-        "/api/plays/" + encodeURIComponent(songId),
-        { method: "POST" }
-      );
-
-      if (!response.ok) {
-        console.error("Play count could not be saved.");
-        playCounted = false;
-      }
-    } catch (error) {
-      console.error("Play count error:", error);
-      playCounted = false;
-    }
-  });
-}
 
 document.getElementById("shareButton").addEventListener("click", async () => {
   const shareData = {
