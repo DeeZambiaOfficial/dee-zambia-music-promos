@@ -1490,6 +1490,55 @@ footer p {
   flex-wrap: wrap;
 }
 
+/* FINAL MOBILE EXPLORE BAR FIX */
+
+@media (max-width: 760px) {
+  .magazine-section {
+    padding: 25px 0 !important;
+  }
+
+  .magazine-section > h2,
+  .magazine-section > p {
+    display: none !important;
+  }
+
+  .magazine-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0 !important;
+    margin-top: 0 !important;
+  }
+
+  .magazine-card {
+    display: flex !important;
+    min-width: 0;
+    min-height: 65px !important;
+    padding: 10px 3px !important;
+    border: none !important;
+    border-right: 1px solid var(--line) !important;
+    border-radius: 0 !important;
+  }
+
+  .magazine-card:last-child {
+    border-right: none !important;
+  }
+
+  .magazine-card span {
+    font-size: 9px !important;
+    letter-spacing: 0 !important;
+  }
+
+  .magazine-card h3 {
+    font-size: 10px !important;
+    margin: 6px 0 0 !important;
+  }
+
+  .magazine-card p {
+    display: none !important;
+  }
+}
+
+
 
 
 
