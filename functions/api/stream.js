@@ -33,11 +33,16 @@ export async function onRequestGet({ request, env }) {
         .replace(/\.[^.]+$/, "")
         .replace(/[^a-zA-Z0-9 _-]/g, "")
         .trim() || "song";
+headers.set(
+  "Content-Disposition",
+  `attachment; filename="${songName}.${extension}"; filename*=UTF-8''${encodeURIComponent(songName)}.${extension}`
+);
 
-      headers.set(
-        "Content-Disposition",
-        `attachment; filename="${songName}.${extension}"`
-      );
+headers.set("Content-Transfer-Encoding", "binary");
+headers.set("X-Content-Type-Options", "nosniff");
+
+headers.set("Content-Transfer-Encoding", "binary");
+headers.set("X-Content-Type-Options", "nosniff");
     } else {
       headers.set("Content-Disposition", "inline");
     }
