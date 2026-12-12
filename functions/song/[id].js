@@ -292,6 +292,9 @@ footer {
     <section class="song-info">
       <h1>${title}</h1>
       <p class="artist">${artist}</p>
+      <p id="playCount" style="color:#C49A59;font-size:14px;margin-top:8px;">
+  Loading plays...
+</p>
     </section>
 
     <section class="section">
@@ -327,7 +330,63 @@ footer {
 
 <script>
 
+
 const songId = ${JSON.stringify(id)};
+const audioPlayer = document.querySelector("audio");
+const playCountDisplay = document.getElementById("playCount");
+
+function showPlayCount(count) {
+  if (playCountDisplay) {
+    playCountDisplay.textContent =
+      count + (count === 1 ? " play" : " plays");
+  }
+}
+
+// Load existing play count
+async function loadPlayCount() {
+  try {
+    const response = await fetch(
+      "/api/plays/" + encodeURIComponent(songId)
+    );
+
+    if (!response.ok) throw new Error("Could not load plays.");
+
+    const data = await response.json();
+    showPlayCount(data.plays);
+  } catch (error) {
+    playCountDisplay.textContent = "Plays unavailable";
+  }
+}
+
+loadPlayCount();
+
+// Record a new play when audio starts
+let playCounted = false;
+
+if (audioPlayer) {
+  audioPlayer.addEventListener("playing", async () => {
+    if (playCounted) return;
+
+    playCounted = true;
+
+    try {
+      const response = await fetch(
+        "/api/plays/" + encodeURIComponent(songId),
+        { method: "POST" }
+      );
+
+      if (!response.ok) throw new Error("Could not record play.");
+
+      const data = await response.json();
+      showPlayCount(data.plays);
+
+    } catch (error) {
+      console.error("Play count error:", error);
+      playCounted = false;
+    }
+  });
+}
+;
 const audioPlayer = document.querySelector("audio");
 let playCounted = false;
 
