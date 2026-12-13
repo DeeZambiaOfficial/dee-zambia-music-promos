@@ -1,10 +1,12 @@
 
 const COOKIE_NAME = "dz_admin_session";
-const SESSION_DURATION = 8 * 60 * 60; // 8 hours
+const SESSION_DURATION = 8 * 60 * 60;
+const MAX_TOKEN_LENGTH = 1024;
 
 function base64urlEncode(bytes) {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
+
   return btoa(binary)
     .replace(/\+/g, "-")
     .replace(/\//g, "_")
@@ -12,10 +14,22 @@ function base64urlEncode(bytes) {
 }
 
 function base64urlDecode(value) {
+  if (
+    typeof value !== "string" ||
+    !/^[A-Za-z0-9_-]+$/.test(value)
+  ) {
+    throw new Error("Invalid token encoding.");
+  }
+
   const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
   const padded = base64 + "=".repeat((4 - base64.length % 4) % 4);
+
   const binary = atob(padded);
-  return Uint8Array.from(binary, char => char.charCodeAt(0));
+
+  return Uint8Array.from(
+    binary,
+    char => char.charCodeAt(0)
+  );
 }
 
 async function getSigningKey(password) {
@@ -36,21 +50,26 @@ export async function createAdminSession(env) {
   const now = Math.floor(Date.now() / 1000);
 
   const payload = base64urlEncode(
-    new TextEncoder().encode(JSON.stringify({
-      exp: now + SESSION_DURATION,
-      iat: now,
-      nonce: crypto.randomUUID()
-    }))
+    new TextEncoder().encode(
+      JSON.stringify({
+        exp: now + SESSION_DURATION,
+        iat: now,
+        nonce: crypto.randomUUID()
+      })
+    )
   );
 
   const key = await getSigningKey(env.ADMIN_PASSWORD);
+
   const signature = await crypto.subtle.sign(
     "HMAC",
     key,
     new TextEncoder().encode(payload)
   );
 
-  return `${payload}.${base64urlEncode(new Uint8Array(signature))}`;
+  return `${payload}.${base64urlEncode(
+    new Uint8Array(signature)
+  )}`;
 }
 
 export async function verifyAdminSession(request, env) {
@@ -58,14 +77,23 @@ export async function verifyAdminSession(request, env) {
     if (!env.ADMIN_PASSWORD) return false;
 
     const cookieHeader = request.headers.get("Cookie") || "";
-    const cookie = cookieHeader
+
+    const cookies = cookieHeader
       .split(";")
       .map(item => item.trim())
-      .find(item => item.startsWith(`${COOKIE_NAME}=`));
+      .filter(item => item.startsWith(`${COOKIE_NAME}=`));
 
-    if (!cookie) return false;
+    if (cookies.length !== 1) return false;
 
-    const token = cookie.slice(COOKIE_NAME.length + 1);
+    const token = cookies[0].slice(COOKIE_NAME.length + 1);
+
+    if (
+      !token ||
+      token.length > MAX_TOKEN_LENGTH
+    ) {
+      return false;
+    }
+
     const parts = token.split(".");
 
     if (parts.length !== 2) return false;
@@ -82,15 +110,38 @@ export async function verifyAdminSession(request, env) {
     if (!valid) return false;
 
     const payload = JSON.parse(
-      new TextDecoder().decode(base64urlDecode(parts[0]))
+      new TextDecoder("utf-8", { fatal: true }).decode(
+        base64urlDecode(parts[0])
+      )
     );
 
     const now = Math.floor(Date.now() / 1000);
 
-    return Number.isInteger(payload.exp) &&
-      payload.exp > now &&
-      Number.isInteger(payload.iat) &&
-      payload.iat <= now;
+    if (
+      !payload ||
+      !Number.isInteger(payload.exp) ||
+      !Number.isInteger(payload.iat) ||
+      typeof payload.nonce !== "string"
+    ) {
+      return false;
+    }
+
+    if (
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.nonce)
+    ) {
+      return false;
+    }
+
+    if (
+      payload.iat > now ||
+      payload.exp <= now ||
+      payload.exp - payload.iat !== SESSION_DURATION
+    ) {
+      return false;
+    }
+
+    return true;
+
   } catch {
     return false;
   }
