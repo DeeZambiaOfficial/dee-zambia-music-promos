@@ -44,8 +44,13 @@ headers.set("X-Content-Type-Options", "nosniff");
 headers.set("Content-Transfer-Encoding", "binary");
 headers.set("X-Content-Type-Options", "nosniff");
     } else {
-      headers.set("Content-Disposition", "inline");
-    }
+  const fileName = key.split("/").pop();
+
+  headers.set(
+    "Content-Disposition",
+    `inline; filename="${fileName}"`
+  );
+}
 
     return new Response(object.body, { headers });
 
