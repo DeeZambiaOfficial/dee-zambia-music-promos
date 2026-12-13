@@ -148,7 +148,9 @@ function displayFeaturedMusic(items) {
   const audio = document.createElement("audio");
   audio.controls = true;
   audio.preload = "none";
-  audio.src = track.url;
+  const audioUrl = new URL(track.url, window.location.origin);
+audioUrl.searchParams.set("filename", `${track.artist} - ${track.title}`);
+audio.src = audioUrl.toString();
   audio.style.width = "100%";
 
   featured.append(title, artist, audio);
