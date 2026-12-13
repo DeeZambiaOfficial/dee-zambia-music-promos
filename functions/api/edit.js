@@ -60,10 +60,24 @@ if (!(await verifyAdminSession(request, env))) {
     let oldDetails = {};
 
     if (oldMetadata) {
-      try {
-        oldDetails = JSON.parse(await oldMetadata.text());
-      } catch (error) {}
+      if (oldMetadata) {
+  try {
+    oldDetails = JSON.parse(await oldMetadata.text());
+
+    if (
+      !oldDetails ||
+      typeof oldDetails !== "object" ||
+      Array.isArray(oldDetails)
+    ) {
+      throw new Error("Invalid song metadata.");
     }
+  } catch (error) {
+    return Response.json(
+      { error: "Song metadata is damaged. Update cancelled." },
+      { status: 500 }
+    );
+  }
+}
 
     let coverKey = oldDetails.coverKey || null;
 
