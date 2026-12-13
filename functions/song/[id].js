@@ -304,7 +304,7 @@ footer {
 
     <section class="section">
       <h2>Listen to the Song</h2>
-      <audio controls preload="none" src="${audioUrl}"></audio>
+      <audio id="songAudio" controls preload="none" src="${audioUrl}"></audio>
     </section>
 
     <div class="actions">
@@ -335,15 +335,22 @@ footer {
 const songId = ${JSON.stringify(id)};
 const viewCountDisplay = document.getElementById("viewCount");
 
-// Record one view when the song page is opened
-async function recordSongView() {
+
+const songAudio = document.getElementById("songAudio");
+let viewRequestSent = false;
+
+// Load the existing play count without increasing it.
+async function loadSongViews() {
   try {
     const response = await fetch(
       "/api/plays/" + encodeURIComponent(songId),
-      { method: "POST" }
+      {
+        credentials: "same-origin",
+        cache: "no-store"
+      }
     );
 
-    if (!response.ok) throw new Error("Could not record view.");
+    if (!response.ok) throw new Error("Could not load views.");
 
     const data = await response.json();
 
@@ -356,7 +363,38 @@ async function recordSongView() {
   }
 }
 
-recordSongView();
+loadSongViews();
+
+// Record a play when playback starts.
+songAudio.addEventListener("play", async () => {
+  if (viewRequestSent) return;
+
+  viewRequestSent = true;
+
+  try {
+    const response = await fetch(
+      "/api/plays/" + encodeURIComponent(songId),
+      {
+        method: "POST",
+        credentials: "same-origin"
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Could not record view.");
+    }
+
+    const data = await response.json();
+
+    viewCountDisplay.textContent =
+      data.views + (data.views === 1 ? " view" : " views");
+
+  } catch (error) {
+    console.error("View count error:", error);
+    viewRequestSent = false;
+  }
+});
+
 
 
 document.getElementById("shareButton").addEventListener("click", async () => {
