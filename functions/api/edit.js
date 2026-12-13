@@ -68,34 +68,59 @@ if (!(await verifyAdminSession(request, env))) {
     let coverKey = oldDetails.coverKey || null;
 
     if (cover instanceof File && cover.size > 0) {
-      const coverTypes = [
-        "image/jpeg",
-        "image/png",
-        "image/webp"
-      ];
-
-      if (!coverTypes.includes(cover.type)) {
-        return Response.json(
-          { error: "Cover must be JPG, PNG or WebP." },
-          { status: 400 }
-        );
-      }
-
       if (cover.size > 5 * 1024 * 1024) {
-        return Response.json(
-          { error: "Cover must be smaller than 5 MB." },
-          { status: 413 }
-        );
-      }
+  return Response.json(
+    { error: "Cover must be smaller than 5 MB." },
+    { status: 413 }
+  );
+}
+
+if (cover.size < 12) {
+  return Response.json(
+    { error: "Invalid cover image." },
+    { status: 400 }
+  );
+}
+
+const imageBuffer = await cover.slice(0, 12).arrayBuffer();
+const bytes = new Uint8Array(imageBuffer);
+
+const isJpeg =
+  bytes[0] === 0xFF &&
+  bytes[1] === 0xD8 &&
+  bytes[2] === 0xFF;
+
+const isPng =
+  bytes[0] === 0x89 &&
+  bytes[1] === 0x50 &&
+  bytes[2] === 0x4E &&
+  bytes[3] === 0x47;
+
+const isWebp =
+  String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
+  String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
+
+if (!isJpeg && !isPng && !isWebp) {
+  return Response.json(
+    { error: "Invalid image file. JPG, PNG or WebP required." },
+    { status: 400 }
+  );
+}
+
+const actualType = isJpeg
+  ? "image/jpeg"
+  : isPng
+    ? "image/png"
+    : "image/webp";
 
       const extension =
-        cover.type === "image/jpeg" ? "jpg" :
-        cover.type === "image/png" ? "png" : "webp";
+  actualType === "image/jpeg" ? "jpg" :
+  actualType === "image/png" ? "png" : "webp";
 
       const newCoverKey = `${key}.cover.${extension}`;
 
       await env.MUSIC_BUCKET.put(newCoverKey, cover.stream(), {
-        httpMetadata: { contentType: cover.type }
+        httpMetadata: { contentType: actualType }
       });
 
       if (coverKey && coverKey !== newCoverKey) {
