@@ -2,23 +2,28 @@
 export async function onRequestPost({ request, env }) {
   try {
     if (!env.ADMIN_PASSWORD) {
-      return Response.json(
-        { error: "Admin password is not configured." },
-        { status: 500 }
-      );
-    }
+  return Response.json(
+    { error: "Admin password is not configured." },
+    { status: 500 }
+  );
+}
+
+if (!(await verifyAdminSession(request, env))) {
+  return Response.json(
+    { error: "Please log in again." },
+    { status: 401 }
+  );
+}
 
     const form = await request.formData();
-    const password = form.get("password");
+    
     const title = String(form.get("title") || "").trim();
     const artist = String(form.get("artist") || "").trim();
     const bio = String(form.get("bio") || "").trim();
     const file = form.get("file");
     const cover = form.get("cover");
 
-    if (password !== env.ADMIN_PASSWORD) {
-      return Response.json({ error: "Incorrect password." }, { status: 401 });
-    }
+    
 
     if (!title || !artist || !bio) {
       return Response.json(
@@ -101,3 +106,4 @@ export async function onRequestPost({ request, env }) {
     );
   }
 }
+import { verifyAdminSession } from "../_utils/admin-auth.js";
