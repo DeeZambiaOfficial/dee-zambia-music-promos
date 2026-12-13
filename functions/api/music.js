@@ -1,11 +1,25 @@
 
 export async function onRequestGet({ env }) {
   try {
-    const listed = await env.MUSIC_BUCKET.list();
+    
+const audioFiles = [];
+let cursor;
 
-    const audioFiles = listed.objects.filter(object =>
+do {
+  const listed = await env.MUSIC_BUCKET.list(
+    cursor ? { cursor } : {}
+  );
+
+  audioFiles.push(
+    ...listed.objects.filter(object =>
       /\.(mp3|wav)$/i.test(object.key)
-    );
+    )
+  );
+
+  cursor = listed.truncated ? listed.cursor : undefined;
+
+} while (cursor);
+
 
     const tracks = await Promise.all(
       audioFiles.map(async object => {
