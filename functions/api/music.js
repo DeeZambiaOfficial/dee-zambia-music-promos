@@ -28,13 +28,13 @@ const playData = await env.PLAYS_DB.prepare(
   "SELECT play_count FROM song_plays WHERE song_id = ?"
 ).bind(songId).first();
 
-const plays = playData?.play_count || 0;
+const views = playData?.play_count || 0;
 
         return {
           key: object.key,
           title: details.title || object.key.replace(/\.[^/.]+$/, ""),
           artist: details.artist || "Dee Zambia Music",
-          plays: plays,
+          views: views,
           bio: details.bio || "",
           cover: details.coverKey
             ? `/api/stream?key=${encodeURIComponent(details.coverKey)}`
