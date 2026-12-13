@@ -292,8 +292,8 @@ footer {
     <section class="song-info">
       <h1>${title}</h1>
       <p class="artist">${artist}</p>
-      <p id="playCount" style="color:#C49A59;font-size:14px;margin-top:8px;">
-  Loading plays...
+      <p id="viewCount" style="color:#C49A59;font-size:14px;margin-top:8px;">
+  Loading views...
 </p>
     </section>
 
@@ -331,62 +331,33 @@ footer {
 <script>
 
 
+
 const songId = ${JSON.stringify(id)};
-const audioPlayer = document.querySelector("audio");
-const playCountDisplay = document.getElementById("playCount");
+const viewCountDisplay = document.getElementById("viewCount");
 
-function showPlayCount(count) {
-  if (playCountDisplay) {
-    playCountDisplay.textContent =
-      count + (count === 1 ? " play" : " plays");
-  }
-}
-
-// Load existing play count
-async function loadPlayCount() {
+// Record one view when the song page is opened
+async function recordSongView() {
   try {
     const response = await fetch(
-      "/api/plays/" + encodeURIComponent(songId)
+      "/api/plays/" + encodeURIComponent(songId),
+      { method: "POST" }
     );
 
-    if (!response.ok) throw new Error("Could not load plays.");
+    if (!response.ok) throw new Error("Could not record view.");
 
     const data = await response.json();
-    showPlayCount(data.plays);
+
+    viewCountDisplay.textContent =
+      data.views + (data.views === 1 ? " view" : " views");
+
   } catch (error) {
-    playCountDisplay.textContent = "Plays unavailable";
+    console.error("View count error:", error);
+    viewCountDisplay.textContent = "Views unavailable";
   }
 }
 
-loadPlayCount();
+recordSongView();
 
-// Record a new play when audio starts
-let playCounted = false;
-
-if (audioPlayer) {
-  audioPlayer.addEventListener("playing", async () => {
-    if (playCounted) return;
-
-    playCounted = true;
-
-    try {
-      const response = await fetch(
-        "/api/plays/" + encodeURIComponent(songId),
-        { method: "POST" }
-      );
-
-      if (!response.ok) throw new Error("Could not record play.");
-
-      const data = await response.json();
-      showPlayCount(data.plays);
-
-    } catch (error) {
-      console.error("Play count error:", error);
-      playCounted = false;
-    }
-  });
-}
-;
 
 document.getElementById("shareButton").addEventListener("click", async () => {
   const shareData = {
