@@ -9,15 +9,15 @@ export async function onRequestPost({ request, env }) {
     }
 
     const form = await request.formData();
-    const password = form.get("password");
+    
     const key = String(form.get("key") || "");
 
-    if (password !== env.ADMIN_PASSWORD) {
-      return Response.json(
-        { error: "Incorrect password." },
-        { status: 401 }
-      );
-    }
+    if (!(await verifyAdminSession(request, env))) {
+  return Response.json(
+    { error: "Please log in again." },
+    { status: 401 }
+  );
+}
 
     if (!/^[a-f0-9-]+\.(mp3|wav)$/i.test(key)) {
       return Response.json(
@@ -67,3 +67,4 @@ export async function onRequestPost({ request, env }) {
     );
   }
 }
+import { verifyAdminSession } from "../_utils/admin-auth.js";
