@@ -59,8 +59,7 @@ if (!(await verifyAdminSession(request, env))) {
 
     let oldDetails = {};
 
-    if (oldMetadata) {
-      if (oldMetadata) {
+if (oldMetadata) {
   try {
     oldDetails = JSON.parse(await oldMetadata.text());
 
@@ -131,24 +130,40 @@ const actualType = isJpeg
   actualType === "image/jpeg" ? "jpg" :
   actualType === "image/png" ? "png" : "webp";
 
-      const newCoverKey = `${key}.cover.${extension}`;
-
+      const newCoverKey = `${key}.cover.${crypto.randomUUID()}.${extension}`;
       await env.MUSIC_BUCKET.put(newCoverKey, cover.stream(), {
         httpMetadata: { contentType: actualType }
       });
 
-      if (coverKey && coverKey !== newCoverKey) {
-        await env.MUSIC_BUCKET.delete(coverKey);
-      }
-
-      coverKey = newCoverKey;
+            coverKey = newCoverKey;
     }
 
-    await env.MUSIC_BUCKET.put(
-      metadataKey,
-      JSON.stringify({ title, artist, bio, coverKey }),
-      { httpMetadata: { contentType: "application/json" } }
-    );
+        try {
+  await env.MUSIC_BUCKET.put(
+    metadataKey,
+    JSON.stringify({ title, artist, bio, coverKey }),
+    { httpMetadata: { contentType: "application/json" } }
+  );
+} catch (error) {
+  if (
+    coverKey &&
+    coverKey !== oldDetails.coverKey &&
+    cover instanceof File &&
+    cover.size > 0
+  ) {
+    await env.MUSIC_BUCKET.delete(coverKey).catch(() => {});
+  }
+
+  throw error;
+}
+
+    if (
+      coverKey &&
+      oldDetails.coverKey &&
+      oldDetails.coverKey !== coverKey
+    ) {
+      await env.MUSIC_BUCKET.delete(oldDetails.coverKey);
+    }
 
     return Response.json({
       success: true,
