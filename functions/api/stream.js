@@ -44,11 +44,14 @@ headers.set("X-Content-Type-Options", "nosniff");
 headers.set("Content-Transfer-Encoding", "binary");
 headers.set("X-Content-Type-Options", "nosniff");
     } else {
-  const fileName = key.split("/").pop();
+  const fileName = (requestedName || key.split("/").pop())
+    .replace(/\.[^.]+$/, "")
+    .replace(/[^a-zA-Z0-9 _-]/g, "")
+    .trim() || "song";
 
   headers.set(
     "Content-Disposition",
-    `inline; filename="${fileName}"`
+    `inline; filename="${fileName}.${extension}"`
   );
 }
 
