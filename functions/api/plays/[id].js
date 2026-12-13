@@ -16,12 +16,12 @@ export async function onRequestGet({ params, env }) {
 
     return Response.json({
       songId: id,
-      plays: result?.play_count || 0
+      views: result?.play_count || 0
     });
 
   } catch (error) {
     return Response.json(
-      { error: "Unable to retrieve play count." },
+      { error: "Unable to retrieve view count." },
       { status: 500 }
     );
   }
@@ -51,12 +51,12 @@ export async function onRequestPost({ params, env }) {
 
     return Response.json({
       songId: id,
-      plays: result.play_count
+      views: result.play_count
     });
 
   } catch (error) {
     return Response.json(
-      { error: "Unable to record play." },
+      { error: "Unable to record view." },
       { status: 500 }
     );
   }
