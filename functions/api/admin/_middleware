@@ -1,0 +1,32 @@
+import { verifyAdminSession } from "../_utils/admin-auth.js";
+
+export async function onRequest(context) {
+  const { request, env, next } = context;
+
+  const pathname = new URL(request.url).pathname;
+
+  // Allow login and logout endpoints.
+  if (
+    pathname === "/api/admin/login" ||
+    pathname === "/api/admin/logout"
+  ) {
+    return next();
+  }
+
+  // Protect all other admin endpoints.
+  const authenticated = await verifyAdminSession(request, env);
+
+  if (!authenticated) {
+    return Response.json(
+      { error: "Unauthorized. Please log in." },
+      {
+        status: 401,
+        headers: {
+          "Cache-Control": "no-store"
+        }
+      }
+    );
+  }
+
+  return next();
+}
