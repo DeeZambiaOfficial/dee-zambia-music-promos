@@ -21,6 +21,7 @@
       background: #191920;
       border: 1px solid #33333d;
       border-radius: 18px;
+      box-sizing: border-box;
     }
     input, textarea {
       display: block;
@@ -46,6 +47,11 @@
     }
     button:disabled { opacity: .5; }
     .main-button { width: 100%; }
+    .logout-button {
+      background: #444;
+      color: white;
+      width: 100%;
+    }
     .song {
       padding: 15px 0;
       border-bottom: 1px solid #444;
@@ -66,64 +72,198 @@
       border-radius: 10px;
     }
     .edit-form.open { display: block; }
-    #message, #manageMessage { color: #d9a441; }
+    #message, #manageMessage, #loginMessage {
+      color: #d9a441;
+    }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
 
-  <div class="admin-card">
+  <div class="admin-card" id="loginPanel" hidden>
     <h1>Dee Zambia Music</h1>
-    <p>Administrator music upload</p>
+    <p>Administrator login</p>
 
-    <form id="uploadForm">
-      <input type="password" name="password"
-        placeholder="Admin password" required>
-      <input type="text" name="title"
-        placeholder="Song title" maxlength="100" required>
-      <input type="text" name="artist"
-        placeholder="Artist name" maxlength="100" required>
-      <textarea name="bio"
-        placeholder="Artist biography for this song..."
-        maxlength="1000" required></textarea>
-
-      <label>Song cover artwork</label>
-      <input type="file" name="cover"
-        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
-
-      <label>Song file (MP3 or WAV)</label>
-      <input type="file" name="file"
-        accept=".mp3,.wav,audio/mpeg,audio/wav" required>
-
-      <button class="main-button" type="submit">Upload song</button>
+    <form id="loginForm">
+      <input
+        type="password"
+        name="password"
+        placeholder="Admin password"
+        autocomplete="current-password"
+        required
+      >
+      <button class="main-button" type="submit">
+        Log in
+      </button>
     </form>
-    <p id="message"></p>
+
+    <p id="loginMessage"></p>
   </div>
 
-  <div class="admin-card">
-    <h2>Manage uploaded songs</h2>
-    <button class="main-button" id="refreshButton">
-      Refresh song list
-    </button>
-    <div id="songList">Loading songs...</div>
-    <p id="manageMessage"></p>
+  <div id="dashboard" hidden>
+
+    <div class="admin-card">
+      <h1>Dee Zambia Music</h1>
+      <p>Administrator music upload</p>
+
+      <form id="uploadForm">
+        <input type="text" name="title"
+          placeholder="Song title" maxlength="100" required>
+
+        <input type="text" name="artist"
+          placeholder="Artist name" maxlength="100" required>
+
+        <textarea name="bio"
+          placeholder="Artist biography for this song..."
+          maxlength="1000" required></textarea>
+
+        <label>Song cover artwork</label>
+        <input type="file" name="cover"
+          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+
+        <label>Song file (MP3 or WAV)</label>
+        <input type="file" name="file"
+          accept=".mp3,.wav,audio/mpeg,audio/wav" required>
+
+        <button class="main-button" type="submit">
+          Upload song
+        </button>
+      </form>
+
+      <p id="message"></p>
+      <button class="logout-button" id="logoutButton">
+        Log out
+      </button>
+    </div>
+
+    <div class="admin-card">
+      <h2>Manage uploaded songs</h2>
+
+      <button class="main-button" id="refreshButton">
+        Refresh song list
+      </button>
+
+      <div id="songList">Loading songs...</div>
+      <p id="manageMessage"></p>
+    </div>
+
   </div>
 
   <script>
+    const loginPanel = document.getElementById("loginPanel");
+    const dashboard = document.getElementById("dashboard");
+    const loginForm = document.getElementById("loginForm");
+    const loginMessage = document.getElementById("loginMessage");
+
     const uploadForm = document.getElementById("uploadForm");
     const message = document.getElementById("message");
     const songList = document.getElementById("songList");
     const manageMessage = document.getElementById("manageMessage");
 
+    let authenticated = false;
+
+    function showLogin(text = "") {
+      authenticated = false;
+      dashboard.hidden = true;
+      loginPanel.hidden = false;
+      loginMessage.textContent = text;
+      loginForm.reset();
+    }
+
+    function showDashboard() {
+      authenticated = true;
+      loginPanel.hidden = true;
+      dashboard.hidden = false;
+      loginMessage.textContent = "";
+      loadSongs();
+    }
+
+    async function checkSession() {
+      try {
+        const response = await fetch("/api/admin-session", {
+          credentials: "same-origin",
+          cache: "no-store"
+        });
+
+        const result = await response.json();
+
+        if (result.authenticated) {
+          showDashboard();
+        } else {
+          showLogin("Please log in to continue.");
+        }
+      } catch (error) {
+        showLogin("Unable to check login. Please try again.");
+      }
+    }
+
+    loginForm.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const button = loginForm.querySelector("button");
+      button.disabled = true;
+      loginMessage.textContent = "Logging in...";
+
+      try {
+        const response = await fetch("/api/admin-login", {
+          method: "POST",
+          body: new FormData(loginForm),
+          credentials: "same-origin",
+          cache: "no-store"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          loginMessage.textContent =
+            result.error || "Login failed.";
+          return;
+        }
+
+        loginForm.reset();
+        showDashboard();
+
+      } catch (error) {
+        loginMessage.textContent = "Unable to log in.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("logoutButton")
+      .addEventListener("click", async () => {
+        try {
+          await fetch("/api/admin-logout", {
+            method: "POST",
+            credentials: "same-origin"
+          });
+
+          showLogin("You have logged out.");
+        } catch (error) {
+          manageMessage.textContent = "Unable to log out. Try again.";
+        }
+      });
+
     uploadForm.addEventListener("submit", async event => {
       event.preventDefault();
+
+      if (!authenticated) return showLogin("Please log in again.");
+
       message.textContent = "Uploading song...";
 
       try {
         const response = await fetch("/api/upload", {
           method: "POST",
-          body: new FormData(uploadForm)
+          body: new FormData(uploadForm),
+          credentials: "same-origin"
         });
+
         const result = await response.json();
+
+        if (response.status === 401) {
+          return showLogin("Your session expired. Please log in again.");
+        }
+
         message.textContent = result.message || result.error;
 
         if (response.ok) {
@@ -136,10 +276,15 @@
     });
 
     async function loadSongs() {
+      if (!authenticated) return;
+
       songList.textContent = "Loading songs...";
 
       try {
-        const response = await fetch("/api/music");
+        const response = await fetch("/api/music", {
+          cache: "no-store"
+        });
+
         if (!response.ok) throw new Error();
 
         const data = await response.json();
@@ -173,31 +318,36 @@
           const deleteButton = document.createElement("button");
           deleteButton.textContent = "Delete song";
           deleteButton.className = "delete-button";
+
           const featuredButton = document.createElement("button");
-featuredButton.textContent = "Set as Featured";
+          featuredButton.textContent = "Set as Featured";
 
-featuredButton.addEventListener("click", async () => {
-  const password = prompt("Enter admin password:");
-  if (!password) return;
+          featuredButton.addEventListener("click", async () => {
+            const form = new FormData();
+            form.append("key", track.key);
 
-  const form = new FormData();
-  form.append("password", password);
-  form.append("key", track.key);
+            manageMessage.textContent = "Updating featured song...";
 
-  manageMessage.textContent = "Updating featured song...";
+            try {
+              const response = await fetch("/api/feature", {
+                method: "POST",
+                body: form,
+                credentials: "same-origin"
+              });
 
-  try {
-    const response = await fetch("/api/feature", {
-      method: "POST",
-      body: form
-    });
+              const result = await response.json();
 
-    const result = await response.json();
-    manageMessage.textContent = result.message || result.error;
-  } catch (error) {
-    manageMessage.textContent = "Unable to update featured song.";
-  }
-});
+              if (response.status === 401) {
+                return showLogin("Your session expired. Please log in again.");
+              }
+
+              manageMessage.textContent =
+                result.message || result.error;
+            } catch (error) {
+              manageMessage.textContent =
+                "Unable to update featured song.";
+            }
+          });
 
           const editForm = document.createElement("form");
           editForm.className = "edit-form";
@@ -212,8 +362,6 @@ featuredButton.addEventListener("click", async () => {
             <label>Replace cover artwork (optional)</label>
             <input type="file" name="cover"
               accept=".jpg,.jpeg,.png,.webp">
-            <input type="password" name="password"
-              placeholder="Admin password" required>
             <button type="submit">Save changes</button>
             <button type="button" class="cancel-edit">Cancel</button>
           `;
@@ -242,14 +390,21 @@ featuredButton.addEventListener("click", async () => {
             try {
               const response = await fetch("/api/edit", {
                 method: "POST",
-                body: form
+                body: form,
+                credentials: "same-origin"
               });
 
               const result = await response.json();
+
+              if (response.status === 401) {
+                return showLogin("Your session expired. Please log in again.");
+              }
+
               manageMessage.textContent =
                 result.message || result.error;
 
               if (response.ok) loadSongs();
+
             } catch (error) {
               manageMessage.textContent = "Unable to save changes.";
             }
@@ -258,11 +413,7 @@ featuredButton.addEventListener("click", async () => {
           deleteButton.addEventListener("click", async () => {
             if (!confirm(`Delete "${track.title}" permanently?`)) return;
 
-            const password = prompt("Enter admin password:");
-            if (!password) return;
-
             const form = new FormData();
-            form.append("password", password);
             form.append("key", track.key);
 
             manageMessage.textContent = "Removing song...";
@@ -270,21 +421,36 @@ featuredButton.addEventListener("click", async () => {
             try {
               const response = await fetch("/api/delete", {
                 method: "POST",
-                body: form
+                body: form,
+                credentials: "same-origin"
               });
 
               const result = await response.json();
+
+              if (response.status === 401) {
+                return showLogin("Your session expired. Please log in again.");
+              }
+
               manageMessage.textContent =
                 result.message || result.error;
 
               if (response.ok) loadSongs();
+
             } catch (error) {
               manageMessage.textContent = "Deletion failed.";
             }
           });
 
-          item.append(title, artist, featuredButton, editButton, deleteButton, editForm);
-       songList.appendChild(item);
+          item.append(
+            title,
+            artist,
+            featuredButton,
+            editButton,
+            deleteButton,
+            editForm
+          );
+
+          songList.appendChild(item);
         });
 
       } catch (error) {
@@ -295,7 +461,7 @@ featuredButton.addEventListener("click", async () => {
     document.getElementById("refreshButton")
       .addEventListener("click", loadSongs);
 
-    loadSongs();
+    checkSession();
   </script>
 </body>
 </html>
