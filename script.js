@@ -152,6 +152,32 @@ function displayFeaturedMusic(items) {
 audioUrl.searchParams.set("filename", `${track.artist} - ${track.title}`);
 audio.src = audioUrl.toString();
   audio.style.width = "100%";
+  const songId = String(track.key || "").replace(/\.(mp3|wav)$/i, "");
+let viewRequestSent = false;
+
+audio.addEventListener("play", async () => {
+  if (viewRequestSent) return;
+
+  viewRequestSent = true;
+
+  try {
+    const response = await fetch(
+      "/api/plays/" + encodeURIComponent(songId),
+      {
+        method: "POST",
+        credentials: "same-origin"
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Could not record featured song play.");
+    }
+
+  } catch (error) {
+    console.error("Featured play count error:", error);
+    viewRequestSent = false;
+  }
+});
 
   featured.append(title, artist, audio);
 }
