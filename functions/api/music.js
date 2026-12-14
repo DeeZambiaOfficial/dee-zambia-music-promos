@@ -33,7 +33,7 @@ export async function onRequestGet({ env }) {
 
     } while (cursor);
 
-    // Load play counts in one database request.
+    // Load play counts.
     const playData = await env.PLAYS_DB.prepare(
       "SELECT song_id, play_count FROM song_plays"
     ).all();
@@ -72,13 +72,12 @@ export async function onRequestGet({ env }) {
 
         const encodedKey = encodeURIComponent(object.key);
         const songId = object.key.replace(/\.[^/.]+$/, "");
-        const defaultTitle = songId;
 
         const title =
           typeof details.title === "string" &&
           details.title.trim()
             ? details.title.trim().slice(0, 100)
-            : defaultTitle;
+            : songId;
 
         const artist =
           typeof details.artist === "string" &&
@@ -123,12 +122,13 @@ export async function onRequestGet({ env }) {
       })
     );
 
-    // Accept a featured song only if it exists in the library.
+    // Validate the featured song and its 48-hour expiry.
     const audioKeys = new Set(
       audioFiles.map(object => object.key)
     );
 
     let featuredKey = "";
+    let featuredExpiresAt = null;
 
     const featuredFile = await env.MUSIC_BUCKET.get(
       "_settings/featured.json"
@@ -136,24 +136,50 @@ export async function onRequestGet({ env }) {
 
     if (featuredFile) {
       try {
-        const settings = JSON.parse(await featuredFile.text());
+        const settings = JSON.parse(
+          await featuredFile.text()
+        );
 
-        if (
+        const validSettings =
           settings &&
           typeof settings === "object" &&
           !Array.isArray(settings) &&
           typeof settings.key === "string" &&
+          Number.isFinite(settings.featuredAt) &&
+          Number.isFinite(settings.expiresAt) &&
+          settings.expiresAt > settings.featuredAt &&
+          settings.expiresAt - settings.featuredAt ===
+            48 * 60 * 60 * 1000;
+
+        if (
+          validSettings &&
+          settings.expiresAt > Date.now() &&
           audioKeys.has(settings.key)
         ) {
           featuredKey = settings.key;
+          featuredExpiresAt = settings.expiresAt;
+
+        } else {
+          // Remove expired, invalid or missing-song settings.
+          await env.MUSIC_BUCKET.delete(
+            "_settings/featured.json"
+          );
         }
+
       } catch {
-        // Ignore invalid featured-song settings.
+        // Remove damaged featured settings.
+        await env.MUSIC_BUCKET.delete(
+          "_settings/featured.json"
+        );
       }
     }
 
     return Response.json(
-      { tracks, featuredKey },
+      {
+        tracks,
+        featuredKey,
+        featuredExpiresAt
+      },
       {
         headers: {
           "Cache-Control": "no-store"
