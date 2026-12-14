@@ -14,7 +14,6 @@ export async function onRequestPost({ request, env }) {
   let newCoverKey = null;
 
   try {
-    // Check server configuration.
     if (!env.ADMIN_PASSWORD || !env.MUSIC_BUCKET) {
       return jsonResponse(
         { error: "Server configuration is incomplete." },
@@ -22,7 +21,6 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Authenticate before processing submitted data.
     if (!(await verifyAdminSession(request, env))) {
       return jsonResponse(
         { error: "Please log in again." },
@@ -30,7 +28,6 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Require multipart form data.
     const contentType = request.headers.get("Content-Type") || "";
 
     if (!contentType.toLowerCase().includes("multipart/form-data")) {
@@ -40,13 +37,14 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Supplementary request-size check.
     const contentLength = request.headers.get("Content-Length");
 
     if (
       contentLength &&
-      Number.isFinite(Number(contentLength)) &&
-      Number(contentLength) > 7 * 1024 * 1024
+      (
+        !/^\d+$/.test(contentLength) ||
+        Number(contentLength) > 7 * 1024 * 1024
+      )
     ) {
       return jsonResponse(
         { error: "Request is too large." },
@@ -62,7 +60,6 @@ export async function onRequestPost({ request, env }) {
     const bioValue = form.get("bio");
     const cover = form.get("cover");
 
-    // Require text fields to be actual strings.
     if (
       typeof keyValue !== "string" ||
       typeof titleValue !== "string" ||
@@ -80,11 +77,10 @@ export async function onRequestPost({ request, env }) {
     const artist = artistValue.trim();
     const bio = bioValue.trim();
 
-    // Accept only UUID v4 song keys.
-    const validKey =
-      /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.(mp3|wav)$/i;
+    const uuid =
+      "[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}";
 
-    if (!validKey.test(key)) {
+    if (!new RegExp(`^${uuid}\\.(mp3|wav)$`, "i").test(key)) {
       return jsonResponse(
         { error: "Invalid song selection." },
         400
@@ -109,7 +105,6 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Check that the selected song exists.
     const song = await env.MUSIC_BUCKET.head(key);
 
     if (!song) {
@@ -143,30 +138,26 @@ export async function onRequestPost({ request, env }) {
       }
     }
 
-    // Accept only cover keys belonging to this song.
+    // Recognize both original and replacement cover filenames.
+    const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+    const coverPattern = new RegExp(
+      `^${escapedKey}\\.cover\\.(?:${uuid}\\.)?(jpg|png|webp)$`,
+      "i"
+    );
+
     let oldCoverKey = null;
-    const coverPrefix = `${key}.cover.`;
 
     if (
       typeof oldDetails.coverKey === "string" &&
-      oldDetails.coverKey.startsWith(coverPrefix)
+      coverPattern.test(oldDetails.coverKey)
     ) {
-      const coverSuffix = oldDetails.coverKey.slice(
-        coverPrefix.length
-      );
-
-      if (
-        /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.(jpg|png|webp)$/i.test(
-          coverSuffix
-        )
-      ) {
-        oldCoverKey = oldDetails.coverKey;
-      }
+      oldCoverKey = oldDetails.coverKey;
     }
 
+    // Preserve the existing cover unless a replacement is uploaded.
     let coverKey = oldCoverKey;
 
-    // Reject unexpected cover field types.
     if (cover !== null && !(cover instanceof File)) {
       return jsonResponse(
         { error: "Invalid cover image." },
@@ -174,7 +165,6 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Process a replacement cover if one was submitted.
     if (cover instanceof File && cover.size > 0) {
       if (cover.size > 5 * 1024 * 1024) {
         return jsonResponse(
@@ -244,33 +234,27 @@ export async function onRequestPost({ request, env }) {
       coverKey = newCoverKey;
     }
 
-    // Save the updated song metadata.
-    try {
-      await env.MUSIC_BUCKET.put(
-        metadataKey,
-        JSON.stringify({
-          title,
-          artist,
-          bio,
-          coverKey
-        }),
-        {
-          httpMetadata: {
-            contentType: "application/json"
-          }
+    // Save metadata before deleting the previous cover.
+    await env.MUSIC_BUCKET.put(
+      metadataKey,
+      JSON.stringify({
+        title,
+        artist,
+        bio,
+        coverKey
+      }),
+      {
+        httpMetadata: {
+          contentType: "application/json"
         }
-      );
-    } catch (error) {
-      // Remove the newly uploaded cover if saving metadata fails.
-      if (newCoverKey) {
-        await env.MUSIC_BUCKET.delete(newCoverKey).catch(() => {});
-        newCoverKey = null;
       }
+    );
 
-      throw error;
-    }
+    // Metadata now references the new cover, so do not clean it up
+    // if a later operation fails.
+    newCoverKey = null;
 
-    // Remove the previous cover only after metadata is saved.
+    // Delete the previous cover only after metadata is saved.
     if (
       oldCoverKey &&
       oldCoverKey !== coverKey
@@ -284,7 +268,6 @@ export async function onRequestPost({ request, env }) {
     });
 
   } catch (error) {
-    // Clean up a newly uploaded cover after an unexpected failure.
     if (newCoverKey) {
       await env.MUSIC_BUCKET.delete(newCoverKey).catch(() => {});
     }
