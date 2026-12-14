@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dee Zambia Music - Admin</title>
   <link rel="stylesheet" href="styles.css">
+
   <style>
     body {
       min-height: 100vh;
@@ -13,6 +14,7 @@
       background: #101014;
       color: white;
     }
+
     .admin-card {
       width: 100%;
       max-width: 600px;
@@ -23,6 +25,7 @@
       border-radius: 18px;
       box-sizing: border-box;
     }
+
     input, textarea {
       display: block;
       width: 100%;
@@ -34,7 +37,9 @@
       color: white;
       box-sizing: border-box;
     }
+
     textarea { min-height: 100px; }
+
     button {
       padding: 12px;
       border: 0;
@@ -45,25 +50,37 @@
       cursor: pointer;
       margin: 5px 5px 5px 0;
     }
-    button:disabled { opacity: .5; }
+
+    button:disabled { opacity: .5; cursor: not-allowed; }
+
     .main-button { width: 100%; }
+
     .logout-button {
       background: #444;
       color: white;
       width: 100%;
     }
+
     .song {
       padding: 15px 0;
       border-bottom: 1px solid #444;
     }
+
     .song img {
       width: 100px;
       height: 100px;
       object-fit: cover;
       border-radius: 8px;
     }
+
     .song p { color: #aaa; }
-    .delete-button { background: #b83232; color: white; }
+
+    .delete-button,
+    .remove-feature-button {
+      background: #b83232;
+      color: white;
+    }
+
     .edit-form {
       display: none;
       margin-top: 15px;
@@ -71,13 +88,60 @@
       background: #101014;
       border-radius: 10px;
     }
+
     .edit-form.open { display: block; }
+
     #message, #manageMessage, #loginMessage {
       color: #d9a441;
     }
+
+    .featured-panel {
+      padding: 18px;
+      margin-top: 15px;
+      background: #101014;
+      border: 1px solid #72551f;
+      border-radius: 12px;
+    }
+
+    .featured-panel h3 {
+      color: #d9a441;
+      margin-top: 0;
+    }
+
+    .featured-panel p {
+      color: #bbb;
+      overflow-wrap: anywhere;
+    }
+
+    .featured-status {
+      color: #d9a441 !important;
+      font-weight: bold;
+    }
+
+    .featured-empty {
+      color: #999;
+    }
+
+    .featured-badge {
+      display: inline-block;
+      padding: 5px 9px;
+      border-radius: 5px;
+      background: #3b2c13;
+      color: #e3b65c;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    #featuredCountdown {
+      font-size: 20px;
+      font-weight: bold;
+      color: #d9a441;
+    }
+
     [hidden] { display: none !important; }
   </style>
 </head>
+
 <body>
 
   <div class="admin-card" id="loginPanel" hidden>
@@ -92,6 +156,7 @@
         autocomplete="current-password"
         required
       >
+
       <button class="main-button" type="submit">
         Log in
       </button>
@@ -107,23 +172,43 @@
       <p>Administrator music upload</p>
 
       <form id="uploadForm">
-        <input type="text" name="title"
-          placeholder="Song title" maxlength="100" required>
+        <input
+          type="text"
+          name="title"
+          placeholder="Song title"
+          maxlength="100"
+          required
+        >
 
-        <input type="text" name="artist"
-          placeholder="Artist name" maxlength="100" required>
+        <input
+          type="text"
+          name="artist"
+          placeholder="Artist name"
+          maxlength="100"
+          required
+        >
 
-        <textarea name="bio"
+        <textarea
+          name="bio"
           placeholder="Artist biography for this song..."
-          maxlength="1000" required></textarea>
+          maxlength="1000"
+          required
+        ></textarea>
 
         <label>Song cover artwork</label>
-        <input type="file" name="cover"
-          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+        <input
+          type="file"
+          name="cover"
+          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+        >
 
         <label>Song file (MP3 or WAV)</label>
-        <input type="file" name="file"
-          accept=".mp3,.wav,audio/mpeg,audio/wav" required>
+        <input
+          type="file"
+          name="file"
+          accept=".mp3,.wav,audio/mpeg,audio/wav"
+          required
+        >
 
         <button class="main-button" type="submit">
           Upload song
@@ -131,19 +216,49 @@
       </form>
 
       <p id="message"></p>
+
       <button class="logout-button" id="logoutButton">
         Log out
       </button>
     </div>
 
+    <!-- FEATURED MUSIC MANAGEMENT -->
+
+    <div class="admin-card">
+      <h2>Featured Music Management</h2>
+
+      <p>
+        Featured songs automatically expire after 48 hours.
+      </p>
+
+      <div class="featured-panel" id="featuredPanel">
+        <p class="featured-empty">Checking featured music...</p>
+      </div>
+
+      <button
+        class="main-button"
+        id="refreshFeaturedButton"
+        type="button"
+      >
+        Refresh Featured Status
+      </button>
+    </div>
+
+    <!-- SONG MANAGEMENT -->
+
     <div class="admin-card">
       <h2>Manage uploaded songs</h2>
 
-      <button class="main-button" id="refreshButton">
+      <button
+        class="main-button"
+        id="refreshButton"
+        type="button"
+      >
         Refresh song list
       </button>
 
       <div id="songList">Loading songs...</div>
+
       <p id="manageMessage"></p>
     </div>
 
@@ -160,21 +275,36 @@
     const songList = document.getElementById("songList");
     const manageMessage = document.getElementById("manageMessage");
 
+    const featuredPanel = document.getElementById("featuredPanel");
+
     let authenticated = false;
+    let featuredExpiry = null;
+    let featuredTimer = null;
+    let loadingSongs = false;
 
     function showLogin(text = "") {
       authenticated = false;
+
       dashboard.hidden = true;
       loginPanel.hidden = false;
+
       loginMessage.textContent = text;
       loginForm.reset();
+
+      if (featuredTimer) {
+        clearInterval(featuredTimer);
+        featuredTimer = null;
+      }
     }
 
     function showDashboard() {
       authenticated = true;
+
       loginPanel.hidden = true;
       dashboard.hidden = false;
+
       loginMessage.textContent = "";
+
       loadSongs();
     }
 
@@ -201,6 +331,7 @@
       event.preventDefault();
 
       const button = loginForm.querySelector("button");
+
       button.disabled = true;
       loginMessage.textContent = "Logging in...";
 
@@ -233,22 +364,38 @@
     document.getElementById("logoutButton")
       .addEventListener("click", async () => {
         try {
-          await fetch("/api/admin-logout", {
+          const response = await fetch("/api/admin-logout", {
             method: "POST",
-            credentials: "same-origin"
+            credentials: "same-origin",
+            cache: "no-store"
           });
 
+          if (!response.ok) {
+            manageMessage.textContent =
+              "Unable to log out. Try again.";
+            return;
+          }
+
           showLogin("You have logged out.");
+
         } catch (error) {
-          manageMessage.textContent = "Unable to log out. Try again.";
+          manageMessage.textContent =
+            "Unable to log out. Try again.";
         }
       });
 
     uploadForm.addEventListener("submit", async event => {
       event.preventDefault();
 
-      if (!authenticated) return showLogin("Please log in again.");
+      if (!authenticated) {
+        return showLogin("Please log in again.");
+      }
 
+      const button = uploadForm.querySelector(
+        'button[type="submit"]'
+      );
+
+      button.disabled = true;
       message.textContent = "Uploading song...";
 
       try {
@@ -261,33 +408,197 @@
         const result = await response.json();
 
         if (response.status === 401) {
-          return showLogin("Your session expired. Please log in again.");
+          return showLogin(
+            "Your session expired. Please log in again."
+          );
         }
 
-        message.textContent = result.message || result.error;
+        message.textContent =
+          result.message || result.error || "Upload completed.";
 
         if (response.ok) {
           uploadForm.reset();
-          loadSongs();
+          await loadSongs();
         }
+
       } catch (error) {
         message.textContent = "Upload failed.";
+      } finally {
+        button.disabled = false;
       }
     });
 
-    async function loadSongs() {
-      if (!authenticated) return;
+    // FORMAT REMAINING FEATURED TIME.
 
+    function updateFeaturedCountdown() {
+      if (!featuredExpiry) return;
+
+      const remaining = featuredExpiry - Date.now();
+
+      if (remaining <= 0) {
+        featuredExpiry = null;
+
+        if (featuredTimer) {
+          clearInterval(featuredTimer);
+          featuredTimer = null;
+        }
+
+        featuredPanel.innerHTML = `
+          <h3>Featured Music</h3>
+          <p class="featured-empty">
+            The featured song has expired.
+          </p>
+        `;
+
+        loadSongs();
+        return;
+      }
+
+      const hours = Math.floor(
+        remaining / (1000 * 60 * 60)
+      );
+
+      const minutes = Math.floor(
+        (remaining % (1000 * 60 * 60)) / (1000 * 60)
+      );
+
+      const seconds = Math.floor(
+        (remaining % (1000 * 60)) / 1000
+      );
+
+      const countdown =
+        document.getElementById("featuredCountdown");
+
+      if (countdown) {
+        countdown.textContent =
+          `${String(hours).padStart(2, "0")}:` +
+          `${String(minutes).padStart(2, "0")}:` +
+          `${String(seconds).padStart(2, "0")}`;
+      }
+    }
+
+    function renderFeatured(data) {
+      const featuredKey =
+        typeof data.featuredKey === "string"
+          ? data.featuredKey
+          : "";
+
+      const expiry = data.featuredExpiresAt;
+
+      if (!featuredKey || !Number.isFinite(expiry)) {
+        featuredExpiry = null;
+
+        if (featuredTimer) {
+          clearInterval(featuredTimer);
+          featuredTimer = null;
+        }
+
+        featuredPanel.innerHTML = `
+          <h3>Featured Music</h3>
+          <p class="featured-empty">
+            No song is currently featured.
+          </p>
+          <p>
+            Select a song below to feature it for 48 hours.
+          </p>
+        `;
+
+        return;
+      }
+
+      const track = data.tracks.find(
+        song => song.key === featuredKey
+      );
+
+      if (!track) {
+        featuredExpiry = null;
+        featuredPanel.innerHTML = `
+          <h3>Featured Music</h3>
+          <p class="featured-empty">
+            No valid featured song was found.
+          </p>
+        `;
+        return;
+      }
+
+      featuredExpiry = expiry;
+
+      featuredPanel.innerHTML = "";
+
+      const heading = document.createElement("h3");
+      heading.textContent = "Currently Featured Song";
+
+      const badge = document.createElement("span");
+      badge.className = "featured-badge";
+      badge.textContent = "FEATURED";
+
+      const title = document.createElement("p");
+      title.textContent = "Song: " + track.title;
+
+      const artist = document.createElement("p");
+      artist.textContent = "Artist: " + track.artist;
+
+      const expiryText = document.createElement("p");
+      expiryText.textContent =
+        "Expires: " + new Date(expiry).toLocaleString();
+
+      const countdownLabel = document.createElement("p");
+      countdownLabel.textContent = "Time remaining:";
+
+      const countdown = document.createElement("p");
+      countdown.id = "featuredCountdown";
+
+      const removeButton = document.createElement("button");
+      removeButton.className = "remove-feature-button";
+      removeButton.textContent = "Remove Featured Song";
+
+      removeButton.addEventListener("click", removeFeatured);
+
+      featuredPanel.append(
+        heading,
+        badge,
+        title,
+        artist,
+        expiryText,
+        countdownLabel,
+        countdown,
+        removeButton
+      );
+
+      if (featuredTimer) {
+        clearInterval(featuredTimer);
+      }
+
+      updateFeaturedCountdown();
+
+      featuredTimer = setInterval(
+        updateFeaturedCountdown,
+        1000
+      );
+    }
+
+    // LOAD SONGS AND FEATURED STATUS.
+
+    async function loadSongs() {
+      if (!authenticated || loadingSongs) return;
+
+      loadingSongs = true;
       songList.textContent = "Loading songs...";
 
       try {
         const response = await fetch("/api/music", {
+          credentials: "same-origin",
           cache: "no-store"
         });
 
-        if (!response.ok) throw new Error();
+        if (!response.ok) {
+          throw new Error("Unable to load music.");
+        }
 
         const data = await response.json();
+
+        renderFeatured(data);
+
         songList.innerHTML = "";
 
         if (!data.tracks || !data.tracks.length) {
@@ -301,8 +612,10 @@
 
           if (track.cover) {
             const image = document.createElement("img");
+
             image.src = track.cover;
             image.alt = "Song cover";
+
             item.appendChild(image);
           }
 
@@ -312,6 +625,21 @@
           const artist = document.createElement("p");
           artist.textContent = track.artist;
 
+          const isFeatured =
+            data.featuredKey === track.key;
+
+          const featuredButton = document.createElement("button");
+
+          featuredButton.textContent = isFeatured
+            ? "Featured Song"
+            : "Set as Featured";
+
+          featuredButton.disabled = isFeatured;
+
+          featuredButton.addEventListener("click", async () => {
+            await setFeatured(track);
+          });
+
           const editButton = document.createElement("button");
           editButton.textContent = "Edit song";
 
@@ -319,51 +647,44 @@
           deleteButton.textContent = "Delete song";
           deleteButton.className = "delete-button";
 
-          const featuredButton = document.createElement("button");
-          featuredButton.textContent = "Set as Featured";
-
-          featuredButton.addEventListener("click", async () => {
-            const form = new FormData();
-            form.append("key", track.key);
-
-            manageMessage.textContent = "Updating featured song...";
-
-            try {
-              const response = await fetch("/api/feature", {
-                method: "POST",
-                body: form,
-                credentials: "same-origin"
-              });
-
-              const result = await response.json();
-
-              if (response.status === 401) {
-                return showLogin("Your session expired. Please log in again.");
-              }
-
-              manageMessage.textContent =
-                result.message || result.error;
-            } catch (error) {
-              manageMessage.textContent =
-                "Unable to update featured song.";
-            }
-          });
-
           const editForm = document.createElement("form");
           editForm.className = "edit-form";
 
           editForm.innerHTML = `
-            <input name="title" placeholder="Song title"
-              maxlength="100" required>
-            <input name="artist" placeholder="Artist name"
-              maxlength="100" required>
-            <textarea name="bio" placeholder="Song biography"
-              maxlength="1000" required></textarea>
+            <input
+              name="title"
+              placeholder="Song title"
+              maxlength="100"
+              required
+            >
+
+            <input
+              name="artist"
+              placeholder="Artist name"
+              maxlength="100"
+              required
+            >
+
+            <textarea
+              name="bio"
+              placeholder="Song biography"
+              maxlength="1000"
+              required
+            ></textarea>
+
             <label>Replace cover artwork (optional)</label>
-            <input type="file" name="cover"
-              accept=".jpg,.jpeg,.png,.webp">
+
+            <input
+              type="file"
+              name="cover"
+              accept=".jpg,.jpeg,.png,.webp"
+            >
+
             <button type="submit">Save changes</button>
-            <button type="button" class="cancel-edit">Cancel</button>
+
+            <button type="button" class="cancel-edit">
+              Cancel
+            </button>
           `;
 
           editForm.elements.title.value = track.title;
@@ -397,21 +718,31 @@
               const result = await response.json();
 
               if (response.status === 401) {
-                return showLogin("Your session expired. Please log in again.");
+                return showLogin(
+                  "Your session expired. Please log in again."
+                );
               }
 
               manageMessage.textContent =
-                result.message || result.error;
+                result.message || result.error ||
+                "Unable to save changes.";
 
-              if (response.ok) loadSongs();
+              if (response.ok) {
+                await loadSongs();
+              }
 
             } catch (error) {
-              manageMessage.textContent = "Unable to save changes.";
+              manageMessage.textContent =
+                "Unable to save changes.";
             }
           });
 
           deleteButton.addEventListener("click", async () => {
-            if (!confirm(`Delete "${track.title}" permanently?`)) return;
+            if (
+              !confirm(
+                `Delete "${track.title}" permanently?`
+              )
+            ) return;
 
             const form = new FormData();
             form.append("key", track.key);
@@ -428,13 +759,18 @@
               const result = await response.json();
 
               if (response.status === 401) {
-                return showLogin("Your session expired. Please log in again.");
+                return showLogin(
+                  "Your session expired. Please log in again."
+                );
               }
 
               manageMessage.textContent =
-                result.message || result.error;
+                result.message || result.error ||
+                "Unable to delete song.";
 
-              if (response.ok) loadSongs();
+              if (response.ok) {
+                await loadSongs();
+              }
 
             } catch (error) {
               manageMessage.textContent = "Deletion failed.";
@@ -454,14 +790,128 @@
         });
 
       } catch (error) {
-        songList.textContent = "Unable to load songs. Please refresh.";
+        songList.textContent =
+          "Unable to load songs. Please refresh.";
+      } finally {
+        loadingSongs = false;
+      }
+    }
+
+    // FEATURE A SONG.
+
+    async function setFeatured(track) {
+      if (!authenticated) {
+        return showLogin("Please log in again.");
+      }
+
+      const form = new FormData();
+      form.append("key", track.key);
+
+      manageMessage.textContent =
+        "Featuring " + track.title + "...";
+
+      try {
+        const response = await fetch("/api/feature", {
+          method: "POST",
+          body: form,
+          credentials: "same-origin"
+        });
+
+        const result = await response.json();
+
+        if (response.status === 401) {
+          return showLogin(
+            "Your session expired. Please log in again."
+          );
+        }
+
+        manageMessage.textContent =
+          result.message || result.error ||
+          "Unable to feature song.";
+
+        if (response.ok) {
+          await loadSongs();
+        }
+
+      } catch (error) {
+        manageMessage.textContent =
+          "Unable to update featured song.";
+      }
+    }
+
+    // REMOVE THE FEATURED SONG.
+
+    async function removeFeatured() {
+      if (!authenticated) {
+        return showLogin("Please log in again.");
+      }
+
+      if (
+        !confirm(
+          "Remove the currently featured song from the dashboard?"
+        )
+      ) return;
+
+      const form = new FormData();
+      form.append("action", "remove");
+
+      const button = featuredPanel.querySelector(
+        ".remove-feature-button"
+      );
+
+      if (button) button.disabled = true;
+
+      manageMessage.textContent =
+        "Removing featured song...";
+
+      try {
+        const response = await fetch("/api/feature", {
+          method: "POST",
+          body: form,
+          credentials: "same-origin"
+        });
+
+        const result = await response.json();
+
+        if (response.status === 401) {
+          return showLogin(
+            "Your session expired. Please log in again."
+          );
+        }
+
+        manageMessage.textContent =
+          result.message || result.error ||
+          "Unable to remove featured song.";
+
+        if (response.ok) {
+          featuredExpiry = null;
+
+          if (featuredTimer) {
+            clearInterval(featuredTimer);
+            featuredTimer = null;
+          }
+
+          await loadSongs();
+        } else if (button) {
+          button.disabled = false;
+        }
+
+      } catch (error) {
+        manageMessage.textContent =
+          "Unable to remove featured song.";
+
+        if (button) button.disabled = false;
       }
     }
 
     document.getElementById("refreshButton")
       .addEventListener("click", loadSongs);
 
+    document.getElementById("refreshFeaturedButton")
+      .addEventListener("click", loadSongs);
+
     checkSession();
   </script>
+
 </body>
 </html>
