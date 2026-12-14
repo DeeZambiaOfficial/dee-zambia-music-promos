@@ -422,7 +422,7 @@ export async function onRequestGet({ params, env }) {
       </p>
     </section>
 
-    <a class="artist-back" href="/">← Back to Dee Zambia Music Promos</a>
+    
 
   </main>
 
