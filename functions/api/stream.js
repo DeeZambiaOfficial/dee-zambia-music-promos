@@ -1,26 +1,44 @@
 
 export async function onRequestGet({ request, env }) {
   try {
+    if (!env.MUSIC_BUCKET) {
+      return new Response("Music storage is unavailable.", {
+        status: 500,
+        headers: { "Cache-Control": "no-store" }
+      });
+    }
+
     const url = new URL(request.url);
     const key = url.searchParams.get("key");
     const download = url.searchParams.get("download") === "1";
-    const requestedName = url.searchParams.get("filename");
+    const requestedName = url.searchParams.get("filename") || "";
 
     if (!key || key.length > 250) {
       return new Response("Invalid file request.", { status: 400 });
     }
 
-    // Allow only public music files and approved cover images.
-    const isAudio = /^[a-f0-9-]+\.(mp3|wav)$/i.test(key);
-    const isCover = /^[a-f0-9-]+\.(mp3|wav)\.cover\.(jpg|png|webp)$/i.test(key);
+    const uuid =
+      "[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}";
+
+    const isAudio = new RegExp(
+      `^${uuid}\\.(mp3|wav)$`,
+      "i"
+    ).test(key);
+
+    // Supports both original and replacement cover filenames.
+    const isCover = new RegExp(
+      `^${uuid}\\.(mp3|wav)\\.cover\\.(?:${uuid}\\.)?(jpg|png|webp)$`,
+      "i"
+    ).test(key);
 
     if (!isAudio && !isCover) {
       return new Response("File access denied.", { status: 403 });
     }
 
-    // Cover images cannot be downloaded through this endpoint.
     if (download && !isAudio) {
-      return new Response("Invalid download request.", { status: 400 });
+      return new Response("Invalid download request.", {
+        status: 400
+      });
     }
 
     const object = await env.MUSIC_BUCKET.get(key);
@@ -46,12 +64,13 @@ export async function onRequestGet({ request, env }) {
     headers.set("X-Content-Type-Options", "nosniff");
 
     if (isAudio) {
-      headers.set("Accept-Ranges", "bytes");
-
-      const songName = (requestedName || key.split("/").pop())
+      const songName = (
+        requestedName || key.split("/").pop()
+      )
         .replace(/\.[^.]+$/, "")
         .replace(/[^a-zA-Z0-9 _-]/g, "")
-        .trim() || "song";
+        .trim()
+        .slice(0, 100) || "song";
 
       headers.set(
         "Content-Disposition",
@@ -64,6 +83,9 @@ export async function onRequestGet({ request, env }) {
     return new Response(object.body, { headers });
 
   } catch (error) {
-    return new Response("Unable to stream file.", { status: 500 });
+    return new Response("Unable to stream file.", {
+      status: 500,
+      headers: { "Cache-Control": "no-store" }
+    });
   }
 }
