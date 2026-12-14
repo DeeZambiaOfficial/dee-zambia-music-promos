@@ -3,12 +3,18 @@ const year = document.getElementById("year");
 if (year) year.textContent = new Date().getFullYear();
 
 const trackList = document.getElementById("trackList");
+const popularTrackList = document.getElementById("popularTracks");
 const searchInput = document.getElementById("searchInput");
+
 console.log("SEARCH BAR DETECTED:", !!searchInput);
 
 let tracks = [];
 let featuredKey = "";
 
+
+/* =========================================
+   LATEST MUSIC DISPLAY
+========================================= */
 
 function displayTracks(items) {
   trackList.innerHTML = "";
@@ -29,74 +35,76 @@ function displayTracks(items) {
     card.className = "track-card";
     card.href = `/song/${encodeURIComponent(songId)}`;
     card.style.cssText = `
-  display:flex;
-  flex-direction:row;
-  align-items:center;
-  width:100%;
-  box-sizing:border-box;
-  gap:16px;
-  padding:14px;
-  margin-bottom:12px;
-  text-decoration:none;
-  color:inherit;
-  cursor:pointer;
-`;
+      display:flex;
+      flex-direction:row;
+      align-items:center;
+      width:100%;
+      box-sizing:border-box;
+      gap:16px;
+      padding:14px;
+      margin-bottom:12px;
+      text-decoration:none;
+      color:inherit;
+      cursor:pointer;
+    `;
 
     const cover = document.createElement("img");
     cover.src = track.cover || "";
     cover.alt = `${track.title} cover artwork`;
     cover.className = "track-cover";
     cover.style.cssText = `
-  width:82px;
-  height:82px;
-  min-width:82px;
-  flex:0 0 82px;
-  object-fit:cover;
-  border-radius:10px;
-`;
+      width:82px;
+      height:82px;
+      min-width:82px;
+      flex:0 0 82px;
+      object-fit:cover;
+      border-radius:10px;
+    `;
 
     const info = document.createElement("div");
     info.style.cssText = `
-  flex:1 1 auto;
-  min-width:0;
-  width:100%;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  text-align:left;
-  overflow:hidden;
-`;
+      flex:1 1 auto;
+      min-width:0;
+      width:100%;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      text-align:left;
+      overflow:hidden;
+    `;
 
     const title = document.createElement("h3");
     title.textContent = track.title;
     title.style.cssText = `
-  margin:0 0 7px;
-  font-size:16px;
-  color:#f5f3ef;
-  white-space:normal;
-  word-break:normal;
-  overflow-wrap:break-word;
-  line-height:1.4;
-`;
+      margin:0 0 7px;
+      font-size:16px;
+      color:#f5f3ef;
+      white-space:normal;
+      word-break:normal;
+      overflow-wrap:break-word;
+      line-height:1.4;
+    `;
 
     const artist = document.createElement("p");
     artist.textContent = track.artist;
     artist.style.cssText = `
-  margin:0;
-  font-size:13px;
-  color:#aaa49a;
-  white-space:normal;
-  word-break:normal;
-  overflow-wrap:break-word;
-  line-height:1.5;
-`;
-const views = document.createElement("p");
-views.textContent = `${Number(track.views || 0)} views`;
-views.style.cssText = `
-  margin:5px 0 0;
-  font-size:12px;
-  color:#C49A59;
-`;
+      margin:0;
+      font-size:13px;
+      color:#aaa49a;
+      white-space:normal;
+      word-break:normal;
+      overflow-wrap:break-word;
+      line-height:1.5;
+    `;
+
+    const views = document.createElement("p");
+    views.textContent = `${Number(track.views || 0)} views`;
+    views.style.cssText = `
+      margin:5px 0 0;
+      font-size:12px;
+      color:#C49A59;
+    `;
+
     const arrow = document.createElement("span");
     arrow.textContent = "›";
     arrow.style.cssText = `
@@ -115,6 +123,92 @@ views.style.cssText = `
     trackList.appendChild(card);
   });
 }
+
+
+/* =========================================
+   TOP 10 POPULAR SONGS
+========================================= */
+
+function displayPopularTracks(items) {
+  if (!popularTrackList) return;
+
+  popularTrackList.innerHTML = "";
+
+  const popularTracks = [...items]
+    .sort((a, b) => Number(b.views || 0) - Number(a.views || 0))
+    .slice(0, 10);
+
+  if (!popularTracks.length) {
+    popularTrackList.innerHTML = `
+      <p class="popular-loading">
+        No popular songs available yet.
+      </p>`;
+    return;
+  }
+
+  popularTracks.forEach((track, index) => {
+    const songId = String(track.key || "").replace(/\.(mp3|wav)$/i, "");
+
+    const card = document.createElement("a");
+    card.className = "popular-card";
+    card.href = `/song/${encodeURIComponent(songId)}`;
+
+    const rank = document.createElement("span");
+    rank.className = "popular-rank";
+    rank.textContent = String(index + 1).padStart(2, "0");
+
+    const info = document.createElement("div");
+    info.className = "popular-info";
+
+    const title = document.createElement("h3");
+    title.className = "popular-title";
+    title.textContent = track.title || "Untitled";
+
+    const artist = document.createElement("p");
+    artist.className = "popular-artist";
+    artist.textContent = track.artist || "Unknown artist";
+
+    const views = document.createElement("p");
+    views.className = "popular-views";
+    views.textContent =
+      `${Number(track.views || 0).toLocaleString()} plays`;
+
+    info.append(title, artist, views);
+
+    if (track.cover) {
+      const cover = document.createElement("img");
+      cover.className = "popular-cover";
+      cover.src = track.cover;
+      cover.alt = `${track.title || "Song"} cover artwork`;
+      cover.loading = "lazy";
+      card.append(rank, cover, info);
+    } else {
+      const placeholder = document.createElement("div");
+      placeholder.className = "popular-cover";
+      placeholder.style.cssText = `
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        color:#C49A59;
+        font-size:24px;
+      `;
+      placeholder.textContent = "♫";
+      card.append(rank, placeholder, info);
+    }
+
+    const arrow = document.createElement("span");
+    arrow.className = "popular-arrow";
+    arrow.textContent = "›";
+
+    card.appendChild(arrow);
+    popularTrackList.appendChild(card);
+  });
+}
+
+
+/* =========================================
+   FEATURED MUSIC
+========================================= */
 
 function displayFeaturedMusic(items) {
   const featured = document.getElementById("featuredSong");
@@ -148,39 +242,49 @@ function displayFeaturedMusic(items) {
   const audio = document.createElement("audio");
   audio.controls = true;
   audio.preload = "none";
+
   const audioUrl = new URL(track.url, window.location.origin);
-audioUrl.searchParams.set("filename", `${track.artist} - ${track.title}`);
-audio.src = audioUrl.toString();
+  audioUrl.searchParams.set(
+    "filename",
+    `${track.artist} - ${track.title}`
+  );
+  audio.src = audioUrl.toString();
   audio.style.width = "100%";
+
   const songId = String(track.key || "").replace(/\.(mp3|wav)$/i, "");
-let viewRequestSent = false;
+  let viewRequestSent = false;
 
-audio.addEventListener("play", async () => {
-  if (viewRequestSent) return;
+  audio.addEventListener("play", async () => {
+    if (viewRequestSent) return;
 
-  viewRequestSent = true;
+    viewRequestSent = true;
 
-  try {
-    const response = await fetch(
-      "/api/plays/" + encodeURIComponent(songId),
-      {
-        method: "POST",
-        credentials: "same-origin"
+    try {
+      const response = await fetch(
+        "/api/plays/" + encodeURIComponent(songId),
+        {
+          method: "POST",
+          credentials: "same-origin"
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Could not record featured song play.");
       }
-    );
 
-    if (!response.ok) {
-      throw new Error("Could not record featured song play.");
+    } catch (error) {
+      console.error("Featured play count error:", error);
+      viewRequestSent = false;
     }
-
-  } catch (error) {
-    console.error("Featured play count error:", error);
-    viewRequestSent = false;
-  }
-});
+  });
 
   featured.append(title, artist, audio);
 }
+
+
+/* =========================================
+   LOAD MUSIC
+========================================= */
 
 async function loadMusic() {
   try {
@@ -189,20 +293,34 @@ async function loadMusic() {
     if (!response.ok) throw new Error("Music could not load.");
 
     const data = await response.json();
+
     tracks = data.tracks || [];
     featuredKey = data.featuredKey || "";
-    displayFeaturedMusic(tracks);
 
+    displayFeaturedMusic(tracks);
     displayTracks(tracks);
+    displayPopularTracks(tracks);
+
   } catch (error) {
     trackList.innerHTML = `
       <div class="empty-state">
         <h3>Music is temporarily unavailable.</h3>
         <p>Please try again later.</p>
       </div>`;
+
+    if (popularTrackList) {
+      popularTrackList.innerHTML = `
+        <p class="popular-loading">
+          Popular songs are temporarily unavailable.
+        </p>`;
+    }
   }
 }
 
+
+/* =========================================
+   MUSIC SEARCH
+========================================= */
 
 if (searchInput) {
   searchInput.addEventListener("input", () => {
@@ -244,12 +362,12 @@ if (menuToggle && siteNav) {
 
   // Close menu after selecting a navigation link
   siteNav.addEventListener("click", (event) => {
-  if (event.target.closest("a")) {
-    siteNav.classList.remove("open");
-    menuToggle.setAttribute("aria-expanded", "false");
-    menuToggle.setAttribute("aria-label", "Open navigation menu");
-  }
-});
+    if (event.target.closest("a")) {
+      siteNav.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute("aria-label", "Open navigation menu");
+    }
+  });
 
   // Close menu when pressing Escape
   document.addEventListener("keydown", event => {
