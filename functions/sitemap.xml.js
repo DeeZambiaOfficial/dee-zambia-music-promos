@@ -1,45 +1,54 @@
 
-export async function onRequestGet({ env, request }) {
+const SITE_URL = "https://deezambiamusicpromos.com";
+
+function escapeXml(value) {
+  return String(value).replace(/[<>&'"]/g, char => ({
+    "<": "&lt;",
+    ">": "&gt;",
+    "&": "&amp;",
+    "'": "&apos;",
+    '"': "&quot;"
+  })[char]);
+}
+
+export async function onRequestGet({ env }) {
   try {
-    const origin = new URL(request.url).origin;
-    const listed = await env.MUSIC_BUCKET.list();
+    if (!env.MUSIC_BUCKET) {
+      throw new Error("Music storage is unavailable.");
+    }
 
-    const audioFiles = listed.objects.filter(object =>
-      /\.(mp3|wav)$/i.test(object.key)
-    );
+    const songIds = new Set();
+    let cursor;
 
-    const urls = await Promise.all(
-      audioFiles.map(async object => {
-        const metadata = await env.MUSIC_BUCKET.get(
-          `${object.key}.json`
-        );
+    do {
+      const options = cursor ? { cursor } : {};
+      const listed = await env.MUSIC_BUCKET.list(options);
 
-        let details = {};
-
-        if (metadata) {
-          try {
-            details = JSON.parse(await metadata.text());
-          } catch (error) {}
-        }
+      for (const object of listed.objects) {
+        if (!/\.(mp3|wav)$/i.test(object.key)) continue;
 
         const id = object.key.replace(/\.(mp3|wav)$/i, "");
 
-        return `
+        songIds.add(id);
+      }
+
+      cursor = listed.truncated ? listed.cursor : undefined;
+    } while (cursor);
+
+    const songUrls = [...songIds].map(id => `
   <url>
-    <loc>${origin}/song/${id}</loc>
+    <loc>${escapeXml(SITE_URL)}/song/${encodeURIComponent(id)}</loc>
     <changefreq>weekly</changefreq>
-  </url>`;
-      })
-    );
+  </url>`);
 
     const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>${origin}/</loc>
+    <loc>${SITE_URL}/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
-  ${urls.join("")}
+  ${songUrls.join("")}
 </urlset>`;
 
     return new Response(sitemap, {
@@ -49,8 +58,13 @@ export async function onRequestGet({ env, request }) {
       }
     });
   } catch (error) {
+    console.error("Sitemap generation failed:", error);
+
     return new Response("Unable to generate sitemap.", {
-      status: 500
+      status: 500,
+      headers: {
+        "Cache-Control": "no-store"
+      }
     });
   }
 }
