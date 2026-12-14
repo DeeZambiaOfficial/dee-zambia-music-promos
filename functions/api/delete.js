@@ -1,107 +1,73 @@
 
 import { verifyAdminSession } from "../_utils/admin-auth.js";
 
+function jsonResponse(data, status = 200) {
+  return Response.json(data, {
+    status,
+    headers: {
+      "Cache-Control": "no-store"
+    }
+  });
+}
+
 export async function onRequestPost({ request, env }) {
   try {
-    // Check administrator configuration.
-    if (!env.ADMIN_PASSWORD) {
-      return Response.json(
-        { error: "Admin password is not configured." },
-        {
-  status: 500,
-  headers: {
-    "Cache-Control": "no-store"
-  }
-}
+    if (!env.ADMIN_PASSWORD || !env.MUSIC_BUCKET) {
+      return jsonResponse(
+        { error: "Server configuration is incomplete." },
+        500
       );
     }
 
-    // Authenticate before processing the submitted form.
     if (!(await verifyAdminSession(request, env))) {
-      return Response.json(
+      return jsonResponse(
         { error: "Please log in again." },
-        {
-  status: 401,
-  headers: {
-    "Cache-Control": "no-store"
-  }
-}
+        401
       );
     }
 
-    if (!env.MUSIC_BUCKET) {
-      return Response.json(
-        { error: "Music storage is unavailable." },
-        {
-  status: 500,
-  headers: {
-    "Cache-Control": "no-store"
-  }
-}
+    const contentType = (
+      request.headers.get("Content-Type") || ""
+    ).toLowerCase();
+
+    if (!contentType.includes("multipart/form-data")) {
+      return jsonResponse(
+        { error: "Invalid request format." },
+        415
       );
     }
 
-    if (!request.headers.get("Content-Type")?.includes("multipart/form-data")) {
-  return Response.json(
-    { error: "Invalid request format." },
-    {
-      status: 415,
-      headers: {
-        "Cache-Control": "no-store"
-      }
-    }
-  );
-}
     const form = await request.formData();
+    const keyValue = form.get("key");
 
-const keyValue = form.get("key");
-
-if (typeof keyValue !== "string") {
-  return Response.json(
-    { error: "Invalid song selection." },
-    {
-      status: 400,
-      headers: {
-        "Cache-Control": "no-store"
-      }
-    }
-  );
-}
-
-const key = keyValue.trim();
-
-    // Accept only UUID-based MP3 and WAV filenames.
-    const validKey =
-      /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.(mp3|wav)$/i;
-
-    if (!validKey.test(key)) {
-      return Response.json(
+    if (typeof keyValue !== "string") {
+      return jsonResponse(
         { error: "Invalid song selection." },
-        {
-  status: 400,
-  headers: {
-    "Cache-Control": "no-store"
-  }
-}
+        400
       );
     }
 
-    // Confirm that the song exists.
-    const song = await env.MUSIC_BUCKET.get(key);
+    const key = keyValue.trim();
+
+    const uuid =
+      "[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}";
+
+    if (!new RegExp(`^${uuid}\\.(mp3|wav)$`, "i").test(key)) {
+      return jsonResponse(
+        { error: "Invalid song selection." },
+        400
+      );
+    }
+
+    const song = await env.MUSIC_BUCKET.head(key);
 
     if (!song) {
-      return Response.json(
+      return jsonResponse(
         { error: "Song not found." },
-        {
-  status: 404,
-  headers: {
-    "Cache-Control": "no-store"
-  }
-}
+        404
       );
     }
 
-    // Read associated metadata.
     const metadataKey = `${key}.json`;
     const metadata = await env.MUSIC_BUCKET.get(metadataKey);
 
@@ -111,15 +77,17 @@ const key = keyValue.trim();
       try {
         const details = JSON.parse(await metadata.text());
 
+        const coverPattern = new RegExp(
+          `^${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\.cover\\.(?:${uuid}\\.)?(jpg|png|webp)$`,
+          "i"
+        );
+
         if (
-  details &&
-  typeof details === "object" &&
-  typeof details.coverKey === "string" &&
-          new RegExp(
-            "^" + key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") +
-            "\\.cover\\.(jpg|png|webp)$",
-            "i"
-          ).test(details.coverKey)
+          details &&
+          typeof details === "object" &&
+          !Array.isArray(details) &&
+          typeof details.coverKey === "string" &&
+          coverPattern.test(details.coverKey)
         ) {
           coverKey = details.coverKey;
         }
@@ -128,38 +96,22 @@ const key = keyValue.trim();
       }
     }
 
-    // Delete associated artwork first.
-if (coverKey) {
-  await env.MUSIC_BUCKET.delete(coverKey);
-}
+    if (coverKey) {
+      await env.MUSIC_BUCKET.delete(coverKey);
+    }
 
-// Delete song metadata.
-await env.MUSIC_BUCKET.delete(metadataKey);
+    await env.MUSIC_BUCKET.delete(metadataKey);
+    await env.MUSIC_BUCKET.delete(key);
 
-// Delete song audio last.
-await env.MUSIC_BUCKET.delete(key);
-
-    return Response.json(
-      {
-        success: true,
-        message: "Song removed successfully."
-      },
-      {
-        headers: {
-          "Cache-Control": "no-store"
-        }
-      }
-    );
+    return jsonResponse({
+      success: true,
+      message: "Song removed successfully."
+    });
 
   } catch (error) {
-    return Response.json(
+    return jsonResponse(
       { error: "Unable to remove song." },
-      {
-  status: 500,
-  headers: {
-    "Cache-Control": "no-store"
-  }
-}
+      500
     );
   }
 }
