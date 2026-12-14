@@ -1,6 +1,5 @@
 
-import { verifyAdminSession } from "./_utils/admin-auth.js";
-
+import { verifyAdminSession } from "../_utils/admin-auth.js";
 function jsonResponse(data, status = 200) {
   return Response.json(data, {
     status,
