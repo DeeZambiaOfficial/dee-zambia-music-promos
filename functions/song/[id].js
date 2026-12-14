@@ -81,6 +81,10 @@ const downloadUrl = `${origin}/api/stream?key=${encodeURIComponent(key)}&downloa
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=4">
 
 <title>${title} - ${artist} | Dee Zambia Music Promos</title>
 <meta name="description" content="${description}">
@@ -114,22 +118,8 @@ body {
   padding: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: Arial, sans-serif;
+  font-family: 'DM Sans', sans-serif;
   line-height: 1.6;
-}
-
-.topbar {
-  padding: 20px 6%;
-  border-bottom: 1px solid var(--line);
-  background: #0d0d0d;
-}
-
-.brand {
-  color: var(--gold-light);
-  font-size: 19px;
-  font-weight: 800;
-  text-decoration: none;
-  letter-spacing: .5px;
 }
 
 .container {
@@ -280,8 +270,40 @@ footer {
 
 <body>
 
+<div style="width:100%;max-width:1100px;margin:20px auto;padding:0 12px;box-sizing:border-box;text-align:center;">
+  <a href="/" aria-label="Dee Zambia Music Promos home">
+    <img
+      src="/dee-zambia-banner.png"
+      alt="Dee Zambia Music Promos"
+      style="display:block;width:100%;height:auto;max-height:420px;object-fit:contain;border-radius:14px;"
+    >
+  </a>
+</div>
+
 <header class="topbar">
-  <a class="brand" href="/">DEE ZAMBIA MUSIC PROMOS</a>
+  <a class="brand" href="/" aria-label="Dee Zambia Music Promos home">
+    <span class="brand-mark">DZ<span>♪</span></span>
+    <span class="brand-name">DEE ZAMBIA <small>MUSIC PROMOS</small></span>
+  </a>
+
+  <button class="menu-toggle" type="button"
+    aria-label="Open navigation menu"
+    aria-expanded="false"
+    aria-controls="siteNav">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <nav class="nav" id="siteNav">
+    <a href="/#home">Home</a>
+    <a href="/#discover">Discover</a>
+    <a href="/#about">About</a>
+    <a href="/#trending">Trending</a>
+    <a href="/#latest">Latest music</a>
+  </nav>
+
+  <a class="submit-link" href="/#contact">Submit music <span>↗</span></a>
 </header>
 
 <main class="container">
@@ -317,9 +339,6 @@ footer {
       </button>
     </div>
 
-    <a class="back-link" href="/">
-      ← Back to Dee Zambia Music Promos
-    </a>
 
   </article>
 </main>
@@ -419,13 +438,29 @@ document.getElementById("shareButton").addEventListener("click", async () => {
     }
   }
 });
+const menuToggle = document.querySelector(".menu-toggle");
+const siteNav = document.getElementById("siteNav");
+
+if (menuToggle && siteNav) {
+  menuToggle.addEventListener("click", () => {
+    const isOpen = siteNav.classList.toggle("open");
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  siteNav.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => {
+      siteNav.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
+    });
+  });
+}
 </script>
 
 </body>
 </html>`, {
       headers: {
         "Content-Type": "text/html; charset=UTF-8",
-        "Cache-Control": "public, max-age=300"
+        "Cache-Control": "public, max-age=60"
       }
     });
 
