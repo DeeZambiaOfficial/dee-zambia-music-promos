@@ -12,7 +12,6 @@ function jsonResponse(data, status = 200) {
 
 export async function onRequestPost({ request, env }) {
   try {
-    // Check server configuration.
     if (!env.ADMIN_PASSWORD || !env.MUSIC_BUCKET) {
       return jsonResponse(
         { error: "Server configuration is incomplete." },
@@ -20,7 +19,6 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Authenticate before processing submitted data.
     if (!(await verifyAdminSession(request, env))) {
       return jsonResponse(
         { error: "Please log in again." },
@@ -28,7 +26,6 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Require multipart form data.
     const contentType = (
       request.headers.get("Content-Type") || ""
     ).toLowerCase();
@@ -40,7 +37,6 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Supplementary request-size check.
     const contentLength = request.headers.get("Content-Length");
 
     if (
@@ -55,6 +51,20 @@ export async function onRequestPost({ request, env }) {
     }
 
     const form = await request.formData();
+    const action = form.get("action");
+
+    // Manually remove the featured song.
+    if (action === "remove") {
+      await env.MUSIC_BUCKET.delete(
+        "_settings/featured.json"
+      );
+
+      return jsonResponse({
+        success: true,
+        message: "Featured song removed successfully."
+      });
+    }
+
     const keyValue = form.get("key");
 
     if (typeof keyValue !== "string") {
@@ -66,7 +76,6 @@ export async function onRequestPost({ request, env }) {
 
     const key = keyValue.trim();
 
-    // Accept only UUID v4 audio keys.
     const validKey =
       /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.(mp3|wav)$/i;
 
@@ -77,7 +86,6 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Confirm that the selected song exists.
     const song = await env.MUSIC_BUCKET.head(key);
 
     if (!song) {
@@ -87,10 +95,17 @@ export async function onRequestPost({ request, env }) {
       );
     }
 
-    // Save the featured song selection.
+    const now = Date.now();
+
+    const featuredData = {
+      key,
+      featuredAt: now,
+      expiresAt: now + (48 * 60 * 60 * 1000)
+    };
+
     await env.MUSIC_BUCKET.put(
       "_settings/featured.json",
-      JSON.stringify({ key }),
+      JSON.stringify(featuredData),
       {
         httpMetadata: {
           contentType: "application/json"
@@ -100,7 +115,8 @@ export async function onRequestPost({ request, env }) {
 
     return jsonResponse({
       success: true,
-      message: "Featured song updated successfully!"
+      message: "Song featured for 48 hours!",
+      expiresAt: featuredData.expiresAt
     });
 
   } catch (error) {
@@ -110,3 +126,4 @@ export async function onRequestPost({ request, env }) {
     );
   }
 }
+
