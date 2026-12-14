@@ -1,47 +1,53 @@
 
 import { clearAdminSessionCookie } from "../_utils/admin-auth.js";
 
+function jsonResponse(data, status = 200, extraHeaders = {}) {
+  return Response.json(data, {
+    status,
+    headers: {
+      "Cache-Control": "no-store",
+      ...extraHeaders
+    }
+  });
+}
+
 export async function onRequestPost({ request }) {
   try {
+    // Require a valid same-origin request.
     const origin = request.headers.get("Origin");
 
-    if (origin) {
-      const requestOrigin = new URL(request.url).origin;
-
-      if (origin !== requestOrigin) {
-        return Response.json(
-          { error: "Invalid request origin." },
-          {
-            status: 403,
-            headers: {
-              "Cache-Control": "no-store"
-            }
-          }
-        );
-      }
+    if (!origin) {
+      return jsonResponse(
+        { error: "Request origin is required." },
+        403
+      );
     }
 
-    return Response.json(
+    const requestOrigin = new URL(request.url).origin;
+
+    if (origin !== requestOrigin) {
+      return jsonResponse(
+        { error: "Invalid request origin." },
+        403
+      );
+    }
+
+    // Clear the administrator session cookie.
+    return jsonResponse(
       {
         success: true,
         message: "Logged out successfully."
       },
+      200,
       {
-        headers: {
-          "Set-Cookie": clearAdminSessionCookie(),
-          "Cache-Control": "no-store"
-        }
+        "Set-Cookie": clearAdminSessionCookie()
       }
     );
-  } catch {
-    return Response.json(
+
+  } catch (error) {
+    return jsonResponse(
       { error: "Unable to log out. Please try again." },
-      {
-        status: 500,
-        headers: {
-          "Cache-Control": "no-store"
-        }
-      }
+      500
     );
   }
 }
