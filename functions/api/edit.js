@@ -223,12 +223,16 @@ export async function onRequestPost({ request, env }) {
     // Preserve the existing cover unless a replacement is uploaded.
     let coverKey = oldCoverKey;
 
-    if (cover !== null && !(cover instanceof File)) {
-      return jsonResponse(
-        { error: "Invalid cover image." },
-        400
-      );
-    }
+    if (
+  cover !== null &&
+  cover !== "" &&
+  !(cover instanceof File)
+) {
+  return jsonResponse(
+    { error: "Invalid cover image." },
+    400
+  );
+}
 
     if (cover instanceof File && cover.size > 0) {
       if (cover.size > 5 * 1024 * 1024) {
