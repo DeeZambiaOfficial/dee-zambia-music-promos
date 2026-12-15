@@ -10,6 +10,32 @@ function jsonResponse(data, status = 200) {
   });
 }
 
+function cleanTags(value) {
+  if (!Array.isArray(value)) return [];
+
+  const tags = [];
+  const seen = new Set();
+
+  for (const item of value) {
+    if (typeof item !== "string") continue;
+
+    const tag = item.trim();
+
+    if (!tag || tag.length > 40) continue;
+
+    const normalized = tag.toLowerCase();
+
+    if (!seen.has(normalized)) {
+      seen.add(normalized);
+      tags.push(tag);
+    }
+
+    if (tags.length >= 30) break;
+  }
+
+  return tags;
+}
+
 export async function onRequestPost({ request, env }) {
   let newCoverKey = null;
 
@@ -58,6 +84,7 @@ export async function onRequestPost({ request, env }) {
     const titleValue = form.get("title");
     const artistValue = form.get("artist");
     const bioValue = form.get("bio");
+    const tagsValue = form.get("tags");
     const cover = form.get("cover");
 
     if (
@@ -136,6 +163,44 @@ export async function onRequestPost({ request, env }) {
           500
         );
       }
+    }
+
+    // Preserve existing tags if the form does not send a tags field.
+    let tags = cleanTags(oldDetails.tags);
+
+    if (tagsValue !== null) {
+      if (typeof tagsValue !== "string") {
+        return jsonResponse(
+          { error: "Invalid song tags." },
+          400
+        );
+      }
+
+      let submittedTags;
+
+      try {
+        submittedTags = JSON.parse(tagsValue);
+      } catch {
+        return jsonResponse(
+          { error: "Invalid song tags format." },
+          400
+        );
+      }
+
+      if (
+        !Array.isArray(submittedTags) ||
+        submittedTags.length > 30 ||
+        submittedTags.some(
+          tag => typeof tag !== "string" || tag.trim().length > 40
+        )
+      ) {
+        return jsonResponse(
+          { error: "Tags must be text, with a maximum of 30 tags and 40 characters each." },
+          400
+        );
+      }
+
+      tags = cleanTags(submittedTags);
     }
 
     // Recognize both original and replacement cover filenames.
@@ -234,14 +299,15 @@ export async function onRequestPost({ request, env }) {
       coverKey = newCoverKey;
     }
 
-    // Save metadata before deleting the previous cover.
+    // Save song details, tags and cover information.
     await env.MUSIC_BUCKET.put(
       metadataKey,
       JSON.stringify({
         title,
         artist,
         bio,
-        coverKey
+        coverKey,
+        tags
       }),
       {
         httpMetadata: {
@@ -250,8 +316,7 @@ export async function onRequestPost({ request, env }) {
       }
     );
 
-    // Metadata now references the new cover, so do not clean it up
-    // if a later operation fails.
+    // Metadata now references the new cover.
     newCoverKey = null;
 
     // Delete the previous cover only after metadata is saved.
