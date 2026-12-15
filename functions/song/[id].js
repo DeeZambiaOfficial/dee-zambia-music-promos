@@ -1223,6 +1223,67 @@ function renderMusicLists() {
     popularContainer.textContent = "No music available yet.";
     relatedContainer.textContent = "More music coming soon.";
     return;
+
+function renderMusicLists() {
+  const validTracks = allTracks.filter(track =>
+    /^[a-f0-9-]+$/i.test(getTrackId(track))
+  );
+
+  const otherTracks = validTracks.filter(track =>
+    getTrackId(track) !== songId
+  );
+
+  // Trending and popular can show the current song
+  // when it is the only available release.
+  const displayTracks = otherTracks.length
+    ? otherTracks
+    : validTracks;
+
+  const trending = [...displayTracks]
+    .sort((a, b) =>
+      Number(b.views || 0) - Number(a.views || 0)
+    )
+    .slice(0, 6);
+
+  const popular = [...displayTracks]
+    .sort((a, b) =>
+      Number(b.views || 0) - Number(a.views || 0)
+    )
+    .slice(0, 6);
+
+  // Related music must only show other songs.
+  const related = [...otherTracks]
+    .sort((a, b) => {
+      const aArtist =
+        String(a.artist || "").toLowerCase() ===
+        String(currentSongArtist || "").toLowerCase() ? 1 : 0;
+
+      const bArtist =
+        String(b.artist || "").toLowerCase() ===
+        String(currentSongArtist || "").toLowerCase() ? 1 : 0;
+
+      return bArtist - aArtist;
+    })
+    .slice(0, 6);
+
+  const trendingContainer =
+    document.getElementById("trendingSongs");
+
+  const popularContainer =
+    document.getElementById("latestSongs");
+
+  const relatedContainer =
+    document.getElementById("relatedSongs");
+
+  trendingContainer.replaceChildren();
+  popularContainer.replaceChildren();
+  relatedContainer.replaceChildren();
+
+  if (!validTracks.length) {
+    trendingContainer.textContent = "No music available yet.";
+    popularContainer.textContent = "No music available yet.";
+    relatedContainer.textContent = "No related songs yet.";
+    return;
   }
 
   trending.forEach(track =>
@@ -1233,10 +1294,19 @@ function renderMusicLists() {
     popularContainer.appendChild(createMiniSong(track))
   );
 
+  if (!related.length) {
+    relatedContainer.textContent = "No related songs yet.";
+    relatedContainer.className = "related-grid empty-message";
+    return;
+  }
+
+  relatedContainer.className = "related-grid";
+
   related.forEach(track =>
     relatedContainer.appendChild(createRelatedCard(track))
   );
 }
+
 
 
 async function loadMusicLibrary() {
