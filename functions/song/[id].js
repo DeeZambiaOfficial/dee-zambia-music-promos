@@ -953,7 +953,7 @@ footer a {
 
       <section class="sidebar-section">
         <div class="sidebar-heading">
-          <h2>Latest Releases</h2>
+          <h2>Popular Music</h2>
           <span>NEW MUSIC</span>
         </div>
 
@@ -1162,21 +1162,36 @@ function createRelatedCard(track) {
 }
 
 function renderMusicLists() {
-  const currentId = songId;
 
-  const otherTracks = allTracks.filter(track =>
-    getTrackId(track) !== currentId &&
+function renderMusicLists() {
+  const validTracks = allTracks.filter(track =>
     /^[a-f0-9-]+$/i.test(getTrackId(track))
   );
 
-  const trending = [...otherTracks]
+  const otherTracks = validTracks.filter(track =>
+    getTrackId(track) !== songId
+  );
+
+  // If only one song exists, display it instead of empty sections.
+  const displayTracks = otherTracks.length
+    ? otherTracks
+    : validTracks;
+
+  // Trending: highest play counts first.
+  const trending = [...displayTracks]
     .sort((a, b) =>
       Number(b.views || 0) - Number(a.views || 0)
     )
     .slice(0, 6);
 
-  const latest = [...otherTracks].slice(0, 6);
+  // Popular: highest play counts first.
+  const popular = [...displayTracks]
+    .sort((a, b) =>
+      Number(b.views || 0) - Number(a.views || 0)
+    )
+    .slice(0, 6);
 
+  // Related: prioritize songs by the same artist.
   const related = [...otherTracks]
     .sort((a, b) => {
       const aArtist =
@@ -1194,20 +1209,20 @@ function renderMusicLists() {
   const trendingContainer =
     document.getElementById("trendingSongs");
 
-  const latestContainer =
+  const popularContainer =
     document.getElementById("latestSongs");
 
   const relatedContainer =
     document.getElementById("relatedSongs");
 
   trendingContainer.replaceChildren();
-  latestContainer.replaceChildren();
+  popularContainer.replaceChildren();
   relatedContainer.replaceChildren();
 
-  if (!otherTracks.length) {
-    trendingContainer.textContent = "More music coming soon.";
-    latestContainer.textContent = "More releases coming soon.";
-    relatedContainer.textContent = "More related music coming soon.";
+  if (!validTracks.length) {
+    trendingContainer.textContent = "No music available yet.";
+    popularContainer.textContent = "No music available yet.";
+    relatedContainer.textContent = "More music coming soon.";
     return;
   }
 
@@ -1215,14 +1230,19 @@ function renderMusicLists() {
     trendingContainer.appendChild(createMiniSong(track))
   );
 
-  latest.forEach(track =>
-    latestContainer.appendChild(createMiniSong(track))
+  popular.forEach(track =>
+    popularContainer.appendChild(createMiniSong(track))
   );
 
-  related.forEach(track =>
-    relatedContainer.appendChild(createRelatedCard(track))
-  );
+  if (!related.length) {
+    relatedContainer.textContent = "More music coming soon.";
+  } else {
+    related.forEach(track =>
+      relatedContainer.appendChild(createRelatedCard(track))
+    );
+  }
 }
+
 
 async function loadMusicLibrary() {
   try {
