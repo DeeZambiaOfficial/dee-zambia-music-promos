@@ -443,16 +443,20 @@ audio.addEventListener("play", async () => {
   }
 });
 
+
 /* =========================================
    DEE ZAMBIA PREMIUM SONG SHARING
 ========================================= */
 
-document.getElementById("shareButton").addEventListener("click", async () => {
+const shareButton = document.getElementById("shareButton");
+
+shareButton.addEventListener("click", async () => {
+  const lineBreak = String.fromCharCode(10);
 
   const shareText =
-    currentSongArtist + "\n" +
-    currentSongTitle + " mp3-\n" +
-    "deezambiamusicpromos\n\n" +
+    currentSongArtist + lineBreak +
+    currentSongTitle + " mp3-" + lineBreak +
+    "deezambiamusicpromos" + lineBreak + lineBreak +
     "🔗 deezambiamusicpromos.com";
 
   const shareData = {
@@ -461,40 +465,40 @@ document.getElementById("shareButton").addEventListener("click", async () => {
     url: pageUrl
   };
 
+  // Open Android's native sharing menu.
   if (navigator.share) {
     try {
-      await navigator.share(shareData);
-
-    } catch (error) {
-      if (error.name !== "AbortError") {
-        console.error("Song sharing failed:", error);
+      if (
+        !navigator.canShare ||
+        navigator.canShare(shareData)
+      ) {
+        await navigator.share(shareData);
+        return;
       }
-    }
-
-  } else {
-    try {
-      await navigator.clipboard.writeText(
-        currentSongArtist + "\n" +
-        currentSongTitle + " mp3-\n" +
-        "deezambiamusicpromos\n\n" +
-        "🔗 " + pageUrl
-      );
-
-      alert("Song sharing details copied!");
-
     } catch (error) {
-      console.error("Could not copy song details:", error);
-
-      window.prompt(
-        "Copy song sharing details:",
-        currentSongArtist + "\n" +
-        currentSongTitle + " mp3-\n" +
-        "deezambiamusicpromos\n\n" +
-        "🔗 " + pageUrl
-      );
+      if (error.name === "AbortError") return;
+      console.error("Native sharing failed:", error);
     }
   }
+
+  // Fallback: copy the song details and link.
+  try {
+    await navigator.clipboard.writeText(
+      shareText + lineBreak + pageUrl
+    );
+
+    alert("Song sharing link copied successfully!");
+
+  } catch (error) {
+    console.error("Clipboard error:", error);
+
+    window.prompt(
+      "Copy your song sharing details:",
+      shareText + lineBreak + pageUrl
+    );
+  }
 });
+
 
 /* =========================================
    RELATED AND TRENDING MUSIC
