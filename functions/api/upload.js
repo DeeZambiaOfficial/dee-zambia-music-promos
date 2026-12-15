@@ -70,6 +70,49 @@ if (
 const title = titleValue.trim();
 const artist = artistValue.trim();
 const bio = bioValue.trim();
+    
+const tagsValue = form.get("tags");
+let tags = [];
+
+if (tagsValue !== null) {
+  if (typeof tagsValue !== "string") {
+    return Response.json(
+      { error: "Invalid song tags." },
+      { status: 400 }
+    );
+  }
+
+  try {
+    tags = JSON.parse(tagsValue);
+  } catch {
+    return Response.json(
+      { error: "Invalid tag format." },
+      { status: 400 }
+    );
+  }
+
+  if (!Array.isArray(tags) || tags.length > 30) {
+    return Response.json(
+      { error: "You can add up to 30 tags per song." },
+      { status: 400 }
+    );
+  }
+
+  tags = [...new Set(
+    tags
+      .filter(tag => typeof tag === "string")
+      .map(tag => tag.trim())
+      .filter(Boolean)
+  )];
+
+  if (tags.some(tag => tag.length > 40)) {
+    return Response.json(
+      { error: "Each tag must be 40 characters or less." },
+      { status: 400 }
+    );
+  }
+}
+
 
 const file = form.get("file");
 const cover = form.get("cover");
@@ -271,7 +314,13 @@ if (
 
     await env.MUSIC_BUCKET.put(
       `${key}.json`,
-      JSON.stringify({ title, artist, bio, coverKey }),
+      JSON.stringify({
+  title,
+  artist,
+  bio,
+  coverKey,
+  tags
+})
       { httpMetadata: { contentType: "application/json" } }
     );
     uploadedKeys.push(`${key}.json`);
