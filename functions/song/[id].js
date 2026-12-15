@@ -439,8 +439,8 @@ audio.addEventListener("play", async () => {
 
 document.getElementById("shareButton").addEventListener("click", async () => {
   const shareData = {
-    title: `${currentSongTitle} - ${currentSongArtist}`,
-    text: `Listen to ${currentSongTitle} by ${currentSongArtist} on Dee Zambia Music Promos.`,
+    title: currentSongTitle + " - " + currentSongArtist,
+    text: "Listen to " + currentSongTitle + " by " + currentSongArtist + " on Dee Zambia Music Promos.",
     url: pageUrl
   };
 
