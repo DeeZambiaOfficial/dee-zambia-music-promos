@@ -448,8 +448,6 @@ audio.addEventListener("play", async () => {
 
 const shareButton = document.getElementById("shareButton");
 
-const shareButton = document.getElementById("shareButton");
-
 shareButton.addEventListener("click", async () => {
   const lineBreak = String.fromCharCode(10);
 
