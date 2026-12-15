@@ -46,10 +46,25 @@ export async function onRequestGet({ params, env, request }) {
     const rawTitle = details.title || "Untitled song";
     const rawArtist = details.artist || "Dee Zambia Music";
     const rawBio = details.bio || "";
+    const rawTags = Array.isArray(details.tags)
+  ? [...new Set(
+      details.tags
+        .filter(tag => typeof tag === "string")
+        .map(tag => tag.trim())
+        .filter(tag => tag.length > 0 && tag.length <= 40)
+        .map(tag => tag.toLowerCase())
+    )].slice(0, 30)
+  : [];
 
     const title = escapeHtml(rawTitle);
     const artist = escapeHtml(rawArtist);
     const bio = escapeHtml(rawBio);
+    const tagsHtml = rawTags.map(tag =>
+  '<button type="button" class="song-tag" data-song-tag="' +
+  escapeHtml(tag) + '">' +
+  escapeHtml(tag) +
+  '</button>'
+).join("");
 
     const origin = "https://deezambiamusicpromos.com";
     const pageUrl = origin + "/song/" + encodeURIComponent(id);
@@ -211,6 +226,53 @@ audio{display:block;width:100%;height:48px}
 .share-btn{color:var(--gold-light);background:transparent;border:1px solid var(--gold)}
 .share-btn:hover{color:#080808;background:var(--gold-light)}
 
+/* SONG TAGS */
+.tags-section {
+  margin-top: 20px;
+  padding: 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.tags-section h2 {
+  margin: 0 0 14px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 17px;
+}
+
+.song-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.song-tag {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 7px 12px;
+  border: 1px solid #555;
+  border-radius: 6px;
+  background: #151515;
+  color: #f5f3ef;
+  font-size: 12px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  transition: .2s ease;
+}
+
+.song-tag:hover,
+.song-tag.active {
+  border-color: var(--gold-light);
+  background: #292117;
+  color: var(--gold-light);
+}
+
+.tag-empty {
+  color: var(--muted);
+  font-size: 12px;
+}
 .description-section{margin-top:28px;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
 .description-section h2{margin:0 0 13px;font-family:'Space Grotesk',sans-serif;font-size:19px}
 .description-section p{color:var(--muted);font-size:14px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
@@ -389,6 +451,15 @@ footer a{color:var(--gold-light);text-decoration:none}
         </div>
       </section>
 
+            ${rawTags.length ? `
+      <section class="tags-section">
+        <h2>Explore Song Tags</h2>
+        <div class="song-tags" id="songTags">
+          ${tagsHtml}
+        </div>
+        <p class="tag-empty">Tap a tag to discover similar music.</p>
+      </section>
+      ` : ""}
       <section class="description-section">
         <h2>About This Song</h2>
         <p>${bio || "Enjoy this release on Dee Zambia Music Promos. Discover more music, explore new artists and keep up with the latest releases."}</p>
@@ -450,6 +521,8 @@ const viewDisplay = document.getElementById("viewCount");
 
 let viewRequestSent = false;
 let allTracks = [];
+let activeTagFilter = "";
+const currentSongTags = ${safeJson(rawTags)};
 
 /* =========================================
    PLAY COUNT
@@ -871,11 +944,33 @@ function renderMusicLists() {
     })
     .slice(0, 6);
 
-  const related = [...otherTracks]
-    .sort(function (a, b) {
-      const aArtist =
-        String(a.artist || "").toLowerCase() ===
-        String(currentSongArtist || "").toLowerCase() ? 1 : 0;
+    const relatedPool = activeTagFilter
+    ? otherTracks.filter(track =>
+        Array.isArray(track.tags) &&
+        track.tags.some(tag =>
+          String(tag).trim().toLowerCase() === activeTagFilter
+        )
+      )
+    : otherTracks;
+
+  const related = [...relatedPool].sort(function (a, b) {
+    const aTags = Array.isArray(a.tags) ? a.tags : [];
+    const bTags = Array.isArray(b.tags) ? b.tags : [];
+
+    const aMatches = currentSongTags.some(tag =>
+      aTags.some(item =>
+        String(item).toLowerCase() === tag
+      )
+    );
+
+    const bMatches = currentSongTags.some(tag =>
+      bTags.some(item =>
+        String(item).toLowerCase() === tag
+      )
+    );
+
+    return Number(bMatches) - Number(aMatches);
+  }).slice(0, 6);
 
       const bArtist =
         String(b.artist || "").toLowerCase() ===
@@ -920,6 +1015,36 @@ function renderMusicLists() {
 
   related.forEach(function (track) {
     relatedContainer.appendChild(createRelatedCard(track));
+  });
+}
+/* =========================================
+   CLICKABLE SONG TAGS
+========================================= */
+
+const songTagsContainer = document.getElementById("songTags");
+
+if (songTagsContainer) {
+  songTagsContainer.querySelectorAll(".song-tag").forEach(button => {
+    button.addEventListener("click", function () {
+      const selectedTag = this.dataset.songTag.toLowerCase();
+
+      activeTagFilter =
+        activeTagFilter === selectedTag ? "" : selectedTag;
+
+      songTagsContainer.querySelectorAll(".song-tag")
+        .forEach(tagButton => {
+          const isActive =
+            tagButton.dataset.songTag.toLowerCase() === activeTagFilter;
+
+          tagButton.classList.toggle("active", isActive);
+          tagButton.setAttribute("aria-pressed", String(isActive));
+        });
+
+      renderMusicLists();
+
+      document.getElementById("relatedSongs")
+        .scrollIntoView({ behavior: "smooth", block: "center" });
+    });
   });
 }
 
@@ -979,7 +1104,13 @@ searchInput.addEventListener("input", function () {
     const title = String(track.title || "").toLowerCase();
     const artist = String(track.artist || "").toLowerCase();
 
-    return title.includes(query) || artist.includes(query);
+    const tags = Array.isArray(track.tags)
+  ? track.tags.join(" ").toLowerCase()
+  : "";
+
+return title.includes(query) ||
+       artist.includes(query) ||
+       tags.includes(query);
   }).slice(0, 10);
 
   searchResults.classList.add("active");
