@@ -910,6 +910,33 @@ const uploadTagManager = createTagEditor(
               maxlength="1000"
               required
             ></textarea>
+            
+<div class="tag-editor">
+  <label>Song Tags</label>
+
+  <p class="tag-editor-hint">
+    Add artist names, song keywords, genres or anything you want.
+  </p>
+
+  <div class="tag-input-row">
+    <input
+      type="text"
+      class="tag-editor-input"
+      placeholder="Write a tag name..."
+      maxlength="40"
+    >
+
+    <button type="button" class="tag-add-button">
+      Add Tag
+    </button>
+  </div>
+
+  <div class="tag-list"></div>
+  <p class="tag-count">0/30 tags</p>
+
+  <input type="hidden" name="tags" value="[]">
+</div>
+
 
             <label>Replace cover artwork (optional)</label>
 
