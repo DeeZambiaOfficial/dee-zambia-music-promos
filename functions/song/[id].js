@@ -11,7 +11,7 @@ export async function onRequestGet({ params, env, request }) {
     let key = "";
 
     for (const extension of ["mp3", "wav"]) {
-      key = `${id}.${extension}`;
+      key = id + "." + extension;
       object = await env.MUSIC_BUCKET.get(key);
       if (object) break;
     }
@@ -20,7 +20,7 @@ export async function onRequestGet({ params, env, request }) {
       return new Response("Song not found.", { status: 404 });
     }
 
-    const metadata = await env.MUSIC_BUCKET.get(`${key}.json`);
+    const metadata = await env.MUSIC_BUCKET.get(key + ".json");
     let details = {};
 
     if (metadata) {
@@ -52,24 +52,25 @@ export async function onRequestGet({ params, env, request }) {
     const bio = escapeHtml(rawBio);
 
     const origin = "https://deezambiamusicpromos.com";
-    const pageUrl = `${origin}/song/${id}`;
-    const downloadName = `${rawArtist} - ${rawTitle}`;
+    const pageUrl = origin + "/song/" + encodeURIComponent(id);
+    const downloadName = rawArtist + " - " + rawTitle;
 
     const audioUrl =
-      `${origin}/api/stream?key=${encodeURIComponent(key)}` +
-      `&filename=${encodeURIComponent(downloadName)}`;
+      origin + "/api/stream?key=" + encodeURIComponent(key) +
+      "&filename=" + encodeURIComponent(downloadName);
 
     const downloadUrl =
-      `${origin}/api/stream?key=${encodeURIComponent(key)}` +
-      `&download=1&filename=${encodeURIComponent(downloadName)}`;
+      origin + "/api/stream?key=" + encodeURIComponent(key) +
+      "&download=1&filename=" + encodeURIComponent(downloadName);
 
     const coverUrl = details.coverKey
-      ? `${origin}/api/stream?key=${encodeURIComponent(details.coverKey)}`
+      ? origin + "/api/stream?key=" + encodeURIComponent(details.coverKey)
       : "";
 
     const description =
       rawBio ||
-      `Listen to ${rawTitle} by ${rawArtist} on Dee Zambia Music Promos.`;
+      "Listen to " + rawTitle + " by " + rawArtist +
+      " on Dee Zambia Music Promos.";
 
     const structuredData = {
       "@context": "https://schema.org",
@@ -110,21 +111,21 @@ export async function onRequestGet({ params, env, request }) {
 <link rel="icon" href="/favicon.ico">
 
 <meta property="og:type" content="music.song">
-<meta property="og:site_name" content="deezambiamusicpromos">
+<meta property="og:site_name" content="Dee Zambia Music Promos">
 <meta property="og:title" content="${artist} - ${title} mp3">
-<meta property="og:description" content="deezambiamusicpromos | 🔗 deezambiamusicpromos.com">
+<meta property="og:description" content="Listen and download on Dee Zambia Music Promos.">
 <meta property="og:url" content="${escapeHtml(pageUrl)}">
 
-${coverUrl ? `
-<meta property="og:image" content="${escapeHtml(coverUrl)}">
-<meta property="og:image:secure_url" content="${escapeHtml(coverUrl)}">
-<meta property="og:image:alt" content="${artist} - ${title}">
-<meta property="og:image:type" content="image/jpeg">
-` : ""}
+${coverUrl ? 
+  '<meta property="og:image" content="' + escapeHtml(coverUrl) + '">' +
+  '<meta property="og:image:secure_url" content="' + escapeHtml(coverUrl) + '">' +
+  '<meta property="og:image:alt" content="' + artist + ' - ' + title + '">' +
+  '<meta property="og:image:type" content="image/jpeg">'
+  : ""}
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${artist} - ${title} mp3">
-<meta name="twitter:description" content="deezambiamusicpromos | 🔗 deezambiamusicpromos.com">
+<meta name="twitter:description" content="Listen and download on Dee Zambia Music Promos.">
 ${coverUrl ? `<meta name="twitter:image" content="${escapeHtml(coverUrl)}">` : ""}
 
 <script type="application/ld+json">${structuredDataScript}</script>
@@ -251,6 +252,19 @@ footer{padding:35px 20px;text-align:center;border-top:1px solid var(--line);colo
 .footer-note{margin:8px 0}
 footer a{color:var(--gold-light);text-decoration:none}
 
+#dzShareOverlay{position:fixed;inset:0;z-index:999999;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.78);padding:15px}
+#dzSharePanel{width:100%;max-width:430px;padding:25px 20px;background:#141414;border:1px solid rgba(181,138,69,.4);border-radius:18px;color:#fff;box-shadow:0 10px 50px rgba(0,0,0,.6)}
+#dzSharePanel h2{margin:0 0 5px;font-size:20px;font-family:'Space Grotesk',sans-serif}
+#dzSharePanel p{color:#aaa49a;font-size:12px;margin:0 0 18px;overflow-wrap:anywhere}
+.dz-share-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.dz-share-option{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:85px;padding:12px 5px;border:1px solid rgba(181,138,69,.25);border-radius:11px;background:#1d1d1d;color:white;text-decoration:none;font-size:11px;font-weight:700;cursor:pointer}
+.dz-share-icon{font-size:27px}
+.dz-share-option:active{background:#342719}
+#dzShareClose{display:block;width:100%;margin-top:18px;padding:13px;border:1px solid #66502f;border-radius:9px;background:transparent;color:#c49a59;font-weight:700;cursor:pointer}
+#dzShareStatus{margin-top:15px!important;text-align:center;min-height:20px}
+
+@media(min-width:600px){#dzShareOverlay{align-items:center}}
+
 @media(max-width:850px){
   .article-layout{grid-template-columns:minmax(0,1fr) 270px;gap:20px}
   .nav{gap:12px}
@@ -260,25 +274,10 @@ footer a{color:var(--gold-light);text-decoration:none}
 @media(max-width:680px){
   .topbar{padding:11px 17px}
   .menu-toggle{display:block}
-
-  .nav{
-    display:none;
-    position:absolute;
-    top:100%;
-    left:0;
-    right:0;
-    flex-direction:column;
-    align-items:stretch;
-    gap:0;
-    padding:8px 18px;
-    background:#101010;
-    border-bottom:1px solid var(--line);
-  }
-
+  .nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:8px 18px;background:#101010;border-bottom:1px solid var(--line)}
   .nav.open{display:flex}
   .nav a{padding:13px 5px;border-bottom:1px solid var(--line);font-size:13px}
   .submit-link{display:none}
-
   .article-layout{display:flex;flex-direction:column}
   .main-article,.sidebar{width:100%}
   .sidebar{position:static;margin-top:25px}
@@ -293,96 +292,6 @@ footer a{color:var(--gold-light);text-decoration:none}
   .actions{grid-template-columns:1fr}
   .related-grid{gap:10px}
   .mini-cover{width:55px;height:55px;flex-basis:55px}
-}
-
-/* =========================================
-   DEE ZAMBIA UNIVERSAL SHARE MENU
-========================================= */
-
-#dzShareOverlay {
-  position:fixed;
-  inset:0;
-  z-index:999999;
-  display:flex;
-  align-items:flex-end;
-  justify-content:center;
-  background:rgba(0,0,0,.78);
-  padding:15px;
-}
-
-#dzSharePanel {
-  width:100%;
-  max-width:430px;
-  padding:25px 20px;
-  background:#141414;
-  border:1px solid rgba(181,138,69,.4);
-  border-radius:18px;
-  color:#fff;
-  box-shadow:0 10px 50px rgba(0,0,0,.6);
-}
-
-#dzSharePanel h2 {
-  margin:0 0 5px;
-  font-size:20px;
-  font-family:'Space Grotesk',sans-serif;
-}
-
-#dzSharePanel p {
-  color:#aaa49a;
-  font-size:12px;
-  margin:0 0 22px;
-  overflow-wrap:anywhere;
-}
-
-.dz-share-grid {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:12px;
-}
-
-.dz-share-option {
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:9px;
-  min-height:85px;
-  padding:12px 5px;
-  border:1px solid rgba(181,138,69,.25);
-  border-radius:11px;
-  background:#1d1d1d;
-  color:white;
-  text-decoration:none;
-  font-size:11px;
-  font-weight:700;
-  cursor:pointer;
-}
-
-.dz-share-icon {
-  font-size:27px;
-}
-
-.dz-share-option:active {
-  background:#342719;
-}
-
-#dzShareClose {
-  display:block;
-  width:100%;
-  margin-top:18px;
-  padding:13px;
-  border:1px solid #66502f;
-  border-radius:9px;
-  background:transparent;
-  color:#c49a59;
-  font-weight:700;
-  cursor:pointer;
-}
-
-@media(min-width:600px) {
-  #dzShareOverlay {
-    align-items:center;
-  }
 }
 </style>
 </head>
@@ -454,9 +363,10 @@ footer a{color:var(--gold-light);text-decoration:none}
 
       <div class="artwork-wrap">
         ${coverUrl
-          ? `<img class="artwork" src="${escapeHtml(coverUrl)}" alt="${title} cover artwork">`
-          : `<div class="artwork-placeholder">♫</div>`
-        }
+  ? '<img class="artwork" src="' + escapeHtml(coverUrl) +
+    '" alt="' + title + ' cover artwork">'
+  : '<div class="artwork-placeholder">♫</div>'
+}
       </div>
 
       <section class="player-section">
@@ -527,6 +437,8 @@ footer a{color:var(--gold-light);text-decoration:none}
 </footer>
 
 <script>
+"use strict";
+
 const songId = ${safeJson(id)};
 const currentSongTitle = ${safeJson(rawTitle)};
 const currentSongArtist = ${safeJson(rawArtist)};
@@ -538,20 +450,30 @@ const viewDisplay = document.getElementById("viewCount");
 let viewRequestSent = false;
 let allTracks = [];
 
+/* =========================================
+   PLAY COUNT
+========================================= */
+
 async function loadSongViews() {
   try {
     const response = await fetch(
       "/api/plays/" + encodeURIComponent(songId),
-      { credentials: "same-origin", cache: "no-store" }
+      {
+        credentials: "same-origin",
+        cache: "no-store"
+      }
     );
 
-    if (!response.ok) throw new Error("Could not load views.");
+    if (!response.ok) {
+      throw new Error("Could not load views.");
+    }
 
     const data = await response.json();
     const views = Number(data.views || 0);
 
     viewDisplay.textContent =
-      views.toLocaleString() + (views === 1 ? " view" : " views");
+      views.toLocaleString() +
+      (views === 1 ? " view" : " views");
 
   } catch (error) {
     console.error("View count error:", error);
@@ -561,284 +483,272 @@ async function loadSongViews() {
 
 loadSongViews();
 
-audio.addEventListener("play", async () => {
+audio.addEventListener("play", async function () {
   if (viewRequestSent) return;
+
   viewRequestSent = true;
 
   try {
     const response = await fetch(
       "/api/plays/" + encodeURIComponent(songId),
-      { method: "POST", credentials: "same-origin" }
+      {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store"
+      }
     );
 
-    if (!response.ok) throw new Error("Could not record play.");
-
-    const data = await response.json();
-    const views = Number(data.views || 0);
-
-    viewDisplay.textContent =
-      views.toLocaleString() + (views === 1 ? " view" : " views");
+    if (response.ok) {
+      await loadSongViews();
+    } else {
+      console.error("Could not record song play.");
+    }
 
   } catch (error) {
     console.error("Play count error:", error);
-    viewRequestSent = false;
   }
 });
 
 
 /* =========================================
-   DEE ZAMBIA UNIVERSAL SONG SHARING
+   UNIVERSAL SONG SHARING
    Chrome + Phoenix + Android browsers
 ========================================= */
 
 const shareButton = document.getElementById("shareButton");
 
 const shareText =
-  `${currentSongArtist}\n` +
-  `${currentSongTitle} mp3\n` +
-  `Listen and download on Dee Zambia Music Promos:`;
+  currentSongArtist + "\n" +
+  currentSongTitle + " mp3\n" +
+  "Listen and download on Dee Zambia Music Promos:";
 
 const shareData = {
-  title: `${currentSongArtist} - ${currentSongTitle} mp3`,
+  title: currentSongArtist + " - " + currentSongTitle + " mp3",
   text: shareText,
   url: pageUrl
 };
 
-const isPhoenixBrowser =
-  /phoenix|phx/i.test(navigator.userAgent);
+function createShareOption(label, icon, url) {
+  const link = document.createElement("a");
+
+  link.className = "dz-share-option";
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+
+  const symbol = document.createElement("span");
+  symbol.className = "dz-share-icon";
+  symbol.textContent = icon;
+
+  const text = document.createElement("span");
+  text.textContent = label;
+
+  link.append(symbol, text);
+
+  return link;
+}
+
+function createShareButton(label, icon, id) {
+  const button = document.createElement("button");
+
+  button.className = "dz-share-option";
+  button.type = "button";
+  button.id = id;
+
+  const symbol = document.createElement("span");
+  symbol.className = "dz-share-icon";
+  symbol.textContent = icon;
+
+  const text = document.createElement("span");
+  text.textContent = label;
+
+  button.append(symbol, text);
+
+  return button;
+}
+
+async function copySongLink() {
+  let copied = false;
+
+  try {
+    if (
+      navigator.clipboard &&
+      window.isSecureContext
+    ) {
+      await navigator.clipboard.writeText(pageUrl);
+      copied = true;
+    }
+  } catch (error) {
+    console.warn("Clipboard API unavailable:", error);
+  }
+
+  if (!copied) {
+    const input = document.createElement("textarea");
+
+    input.value = pageUrl;
+    input.setAttribute("readonly", "");
+    input.setAttribute("aria-hidden", "true");
+
+    input.style.position = "fixed";
+    input.style.left = "-9999px";
+    input.style.top = "0";
+    input.style.opacity = "0";
+    input.style.fontSize = "16px";
+
+    document.body.appendChild(input);
+
+    input.focus();
+    input.select();
+    input.setSelectionRange(0, input.value.length);
+
+    try {
+      copied = document.execCommand("copy");
+    } catch (error) {
+      console.error("Fallback copy error:", error);
+    }
+
+    input.remove();
+  }
+
+  return copied;
+}
 
 function showShareMenu() {
-
   if (document.getElementById("dzShareOverlay")) return;
 
   const overlay = document.createElement("div");
   overlay.id = "dzShareOverlay";
 
-  overlay.innerHTML = `
-    <div id="dzSharePanel">
+  const panel = document.createElement("div");
+  panel.id = "dzSharePanel";
 
-      <h2>Share This Song</h2>
+  const heading = document.createElement("h2");
+  heading.textContent = "Share This Song";
 
-      <p>${escapeText(currentSongArtist)} - ${escapeText(currentSongTitle)}</p>
+  const description = document.createElement("p");
+  description.textContent =
+    currentSongArtist + " - " + currentSongTitle;
 
-      <div class="dz-share-grid">
+  const grid = document.createElement("div");
+  grid.className = "dz-share-grid";
 
-        <a class="dz-share-option"
-           href="https://wa.me/?text=${encodeURIComponent(
-             shareText + "\n" + pageUrl
-           )}"
-           target="_blank"
-           rel="noopener">
-          <span class="dz-share-icon">🟢</span>
-          WhatsApp
-        </a>
+  const whatsappUrl =
+    "https://wa.me/?text=" +
+    encodeURIComponent(shareText + "\n" + pageUrl);
 
-        <a class="dz-share-option"
-           href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}"
-           target="_blank"
-           rel="noopener">
-          <span class="dz-share-icon">🔵</span>
-          Facebook
-        </a>
+  const facebookUrl =
+    "https://www.facebook.com/sharer/sharer.php?u=" +
+    encodeURIComponent(pageUrl);
 
-        <a class="dz-share-option"
-           href="https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareText)}"
-           target="_blank"
-           rel="noopener">
-          <span class="dz-share-icon">✈️</span>
-          Telegram
-        </a>
+  const telegramUrl =
+    "https://t.me/share/url?url=" +
+    encodeURIComponent(pageUrl) +
+    "&text=" +
+    encodeURIComponent(shareText);
 
-        <button class="dz-share-option" id="dzNativeShare" type="button">
-          <span class="dz-share-icon">📲</span>
-          Android Share
-        </button>
+  grid.appendChild(
+    createShareOption("WhatsApp", "🟢", whatsappUrl)
+  );
 
-        <button class="dz-share-option" id="dzCopyShare" type="button">
-          <span class="dz-share-icon">🔗</span>
-          Copy Link
-        </button>
+  grid.appendChild(
+    createShareOption("Facebook", "🔵", facebookUrl)
+  );
 
-      </div>
+  grid.appendChild(
+    createShareOption("Telegram", "✈️", telegramUrl)
+  );
 
-      <button id="dzShareClose" type="button">
-        Close
-      </button>
+  const nativeButton = createShareButton(
+    "Android Share",
+    "📲",
+    "dzNativeShare"
+  );
 
-    </div>
-  `;
+  const copyButton = createShareButton(
+    "Copy Link",
+    "🔗",
+    "dzCopyShare"
+  );
 
+  grid.append(nativeButton, copyButton);
+
+  const status = document.createElement("p");
+  status.id = "dzShareStatus";
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite");
+
+  const closeButton = document.createElement("button");
+  closeButton.id = "dzShareClose";
+  closeButton.type = "button";
+  closeButton.textContent = "Close";
+
+  panel.append(
+    heading,
+    description,
+    grid,
+    status,
+    closeButton
+  );
+
+  overlay.appendChild(panel);
   document.body.appendChild(overlay);
 
   function closeMenu() {
     overlay.remove();
   }
 
-  document.getElementById("dzShareClose")
-    .addEventListener("click", closeMenu);
+  closeButton.addEventListener("click", closeMenu);
 
-  overlay.addEventListener("click", event => {
-    if (event.target === overlay) closeMenu();
+  overlay.addEventListener("click", function (event) {
+    if (event.target === overlay) {
+      closeMenu();
+    }
   });
 
-  document.getElementById("dzNativeShare")
-    .addEventListener("click", async () => {
+  nativeButton.addEventListener("click", async function () {
+    if (!navigator.share) {
+      status.textContent =
+        "Native sharing is not available in this browser. Use WhatsApp, Facebook, Telegram or Copy Link.";
+      return;
+    }
 
-      if (!navigator.share) {
-        alert("Native sharing is unavailable. Choose another sharing option.");
-        return;
-      }
-
-      try {
-        await navigator.share(shareData);
-        closeMenu();
-
-      } catch (error) {
-        if (error.name !== "AbortError") {
-          console.error("Android sharing error:", error);
-          alert("Unable to open Android sharing.");
-        }
-      }
-    });
-
-  document.getElementById("dzCopyShare")
-    .addEventListener("click", async () => {
-
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(pageUrl);
-        } else {
-          const input = document.createElement("textarea");
-          input.value = pageUrl;
-          input.style.position = "fixed";
-          input.style.opacity = "0";
-
-/* =========================================
-   DEE ZAMBIA ANDROID SONG SHARING
-========================================= */
-
-const shareButton = document.getElementById("shareButton");
-
-const shareText =
-  `${currentSongArtist}\n` +
-  `${currentSongTitle} mp3\n` +
-  `Listen and download on Dee Zambia Music Promos:`;
-
-const shareData = {
-  title: `${currentSongArtist} - ${currentSongTitle} mp3`,
-  text: shareText,
-  url: pageUrl
-};
-
-function escapeText(value) {
-  return String(value || "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
-
-function showShareMenu() {
-  if (document.getElementById("dzShareOverlay")) return;
-
-  const overlay = document.createElement("div");
-  overlay.id = "dzShareOverlay";
-
-  overlay.innerHTML = `
-    <div id="dzSharePanel">
-
-      <h2>Share This Song</h2>
-
-      <p>${escapeText(currentSongArtist)} - ${escapeText(currentSongTitle)}</p>
-
-      <div class="dz-share-grid">
-
-        <a class="dz-share-option"
-           href="https://wa.me/?text=${encodeURIComponent(shareText + "\n" + pageUrl)}"
-           target="_blank"
-           rel="noopener">
-          <span class="dz-share-icon">🟢</span>
-          WhatsApp
-        </a>
-
-        <a class="dz-share-option"
-           href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}"
-           target="_blank"
-           rel="noopener">
-          <span class="dz-share-icon">🔵</span>
-          Facebook
-        </a>
-
-        <a class="dz-share-option"
-           href="https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareText)}"
-           target="_blank"
-           rel="noopener">
-          <span class="dz-share-icon">✈️</span>
-          Telegram
-        </a>
-
-        <button class="dz-share-option" id="dzNativeShare" type="button">
-          <span class="dz-share-icon">📲</span>
-          Android Share
-        </button>
-
-      </div>
-
-      <button id="dzShareClose" type="button">Close</button>
-
-    </div>
-  `;
-
-  document.body.appendChild(overlay);
-
-  const closeMenu = () => overlay.remove();
-
-  document.getElementById("dzShareClose")
-    .addEventListener("click", closeMenu);
-
-  overlay.addEventListener("click", event => {
-    if (event.target === overlay) closeMenu();
-  });
-
-  document.getElementById("dzNativeShare")
-    .addEventListener("click", async () => {
-      if (!navigator.share) {
-        alert("Your browser does not support Android sharing. Please use WhatsApp, Facebook or Telegram.");
-        return;
-      }
-
-      try {
-        await navigator.share(shareData);
-        closeMenu();
-      } catch (error) {
-        if (error.name !== "AbortError") {
-          console.error("Android share error:", error);
-        }
-      }
-    });
-}
-
-/* Open Android sharing directly where supported.
-   Otherwise show the Dee Zambia sharing menu. */
-
-shareButton.addEventListener("click", async () => {
-
-  if (navigator.share) {
     try {
       await navigator.share(shareData);
-      return;
+      closeMenu();
+
     } catch (error) {
-      if (error.name === "AbortError") return;
+      if (error.name !== "AbortError") {
+        console.error("Native share error:", error);
 
-      console.error("Native share error:", error);
+        status.textContent =
+          "Sharing could not open. Please try another option.";
+      }
     }
-  }
+  });
 
-  showShareMenu();
-});
+  copyButton.addEventListener("click", async function () {
+    status.textContent = "Copying link...";
 
+    const copied = await copySongLink();
+
+    if (copied) {
+      status.textContent =
+        "✓ Song sharing link copied successfully!";
+    } else {
+      status.textContent =
+        "Automatic copying is unavailable. Please use WhatsApp or another sharing option.";
+    }
+  });
+
+  document.addEventListener("keydown", function escapeHandler(event) {
+    if (event.key === "Escape") {
+      closeMenu();
+      document.removeEventListener("keydown", escapeHandler);
+    }
+  });
+}
+
+shareButton.addEventListener("click", showShareMenu);
 
 
 /* =========================================
@@ -851,29 +761,36 @@ function getTrackId(track) {
 }
 
 function createSongLink(track) {
-  const id = getTrackId(track);
+  const trackId = getTrackId(track);
 
-  if (!/^[a-f0-9-]+$/i.test(id)) return "#";
+  if (!/^[a-f0-9-]+$/i.test(trackId)) {
+    return "#";
+  }
 
-  return "/song/" + encodeURIComponent(id);
+  return "/song/" + encodeURIComponent(trackId);
 }
 
 function createMiniSong(track) {
   const link = document.createElement("a");
+
   link.className = "mini-song";
   link.href = createSongLink(track);
 
   if (track.cover) {
     const cover = document.createElement("img");
+
     cover.className = "mini-cover";
     cover.src = track.cover;
     cover.alt = (track.title || "Song") + " artwork";
     cover.loading = "lazy";
+
     link.appendChild(cover);
   } else {
     const placeholder = document.createElement("div");
+
     placeholder.className = "mini-cover mini-placeholder";
     placeholder.textContent = "♫";
+
     link.appendChild(placeholder);
   }
 
@@ -894,19 +811,25 @@ function createMiniSong(track) {
 
 function createRelatedCard(track) {
   const link = document.createElement("a");
+
   link.className = "related-card";
   link.href = createSongLink(track);
 
   if (track.cover) {
     const cover = document.createElement("img");
+
     cover.className = "related-cover";
     cover.src = track.cover;
     cover.alt = (track.title || "Song") + " cover artwork";
     cover.loading = "lazy";
+
     link.appendChild(cover);
   } else {
     const placeholder = document.createElement("div");
-    placeholder.className = "related-cover artwork-placeholder";
+
+    placeholder.className =
+      "related-cover artwork-placeholder";
+
     placeholder.textContent = "♫";
     link.appendChild(placeholder);
   }
@@ -923,28 +846,32 @@ function createRelatedCard(track) {
 }
 
 function renderMusicLists() {
-  const validTracks = allTracks.filter(track =>
-    /^[a-f0-9-]+$/i.test(getTrackId(track))
-  );
+  const validTracks = allTracks.filter(function (track) {
+    return /^[a-f0-9-]+$/i.test(getTrackId(track));
+  });
 
-  const otherTracks = validTracks.filter(track =>
-    getTrackId(track) !== songId
-  );
+  const otherTracks = validTracks.filter(function (track) {
+    return getTrackId(track) !== songId;
+  });
 
   const displayTracks = otherTracks.length
     ? otherTracks
     : validTracks;
 
   const trending = [...displayTracks]
-    .sort((a, b) => Number(b.views || 0) - Number(a.views || 0))
+    .sort(function (a, b) {
+      return Number(b.views || 0) - Number(a.views || 0);
+    })
     .slice(0, 6);
 
   const popular = [...displayTracks]
-    .sort((a, b) => Number(b.views || 0) - Number(a.views || 0))
+    .sort(function (a, b) {
+      return Number(b.views || 0) - Number(a.views || 0);
+    })
     .slice(0, 6);
 
   const related = [...otherTracks]
-    .sort((a, b) => {
+    .sort(function (a, b) {
       const aArtist =
         String(a.artist || "").toLowerCase() ===
         String(currentSongArtist || "").toLowerCase() ? 1 : 0;
@@ -957,9 +884,14 @@ function renderMusicLists() {
     })
     .slice(0, 6);
 
-  const trendingContainer = document.getElementById("trendingSongs");
-  const popularContainer = document.getElementById("latestSongs");
-  const relatedContainer = document.getElementById("relatedSongs");
+  const trendingContainer =
+    document.getElementById("trendingSongs");
+
+  const popularContainer =
+    document.getElementById("latestSongs");
+
+  const relatedContainer =
+    document.getElementById("relatedSongs");
 
   trendingContainer.replaceChildren();
   popularContainer.replaceChildren();
@@ -972,25 +904,22 @@ function renderMusicLists() {
     return;
   }
 
-  trending.forEach(track =>
-    trendingContainer.appendChild(createMiniSong(track))
-  );
+  trending.forEach(function (track) {
+    trendingContainer.appendChild(createMiniSong(track));
+  });
 
-  popular.forEach(track =>
-    popularContainer.appendChild(createMiniSong(track))
-  );
+  popular.forEach(function (track) {
+    popularContainer.appendChild(createMiniSong(track));
+  });
 
   if (!related.length) {
     relatedContainer.textContent = "No related songs yet.";
-    relatedContainer.className = "related-grid empty-message";
     return;
   }
 
-  relatedContainer.className = "related-grid";
-
-  related.forEach(track =>
-    relatedContainer.appendChild(createRelatedCard(track))
-  );
+  related.forEach(function (track) {
+    relatedContainer.appendChild(createRelatedCard(track));
+  });
 }
 
 async function loadMusicLibrary() {
@@ -1035,7 +964,7 @@ loadMusicLibrary();
 const searchInput = document.getElementById("musicSearch");
 const searchResults = document.getElementById("searchResults");
 
-searchInput.addEventListener("input", () => {
+searchInput.addEventListener("input", function () {
   const query = searchInput.value.trim().toLowerCase();
 
   searchResults.replaceChildren();
@@ -1045,7 +974,7 @@ searchInput.addEventListener("input", () => {
     return;
   }
 
-  const matches = allTracks.filter(track => {
+  const matches = allTracks.filter(function (track) {
     const title = String(track.title || "").toLowerCase();
     const artist = String(track.artist || "").toLowerCase();
 
@@ -1056,14 +985,17 @@ searchInput.addEventListener("input", () => {
 
   if (!matches.length) {
     const message = document.createElement("p");
+
     message.className = "empty-message";
     message.textContent = "No matching songs found.";
+
     searchResults.appendChild(message);
     return;
   }
 
-  matches.forEach(track => {
+  matches.forEach(function (track) {
     const link = document.createElement("a");
+
     link.href = createSongLink(track);
     link.textContent =
       (track.title || "Untitled song") +
@@ -1083,10 +1015,13 @@ const menuToggle = document.querySelector(".menu-toggle");
 const siteNav = document.getElementById("siteNav");
 
 if (menuToggle && siteNav) {
-  menuToggle.addEventListener("click", () => {
+  menuToggle.addEventListener("click", function () {
     const isOpen = siteNav.classList.toggle("open");
 
-    menuToggle.setAttribute("aria-expanded", String(isOpen));
+    menuToggle.setAttribute(
+      "aria-expanded",
+      String(isOpen)
+    );
 
     menuToggle.setAttribute(
       "aria-label",
@@ -1094,19 +1029,27 @@ if (menuToggle && siteNav) {
     );
   });
 
-  siteNav.querySelectorAll("a").forEach(link => {
-    link.addEventListener("click", () => {
+  siteNav.querySelectorAll("a").forEach(function (link) {
+    link.addEventListener("click", function () {
       siteNav.classList.remove("open");
+
       menuToggle.setAttribute("aria-expanded", "false");
-      menuToggle.setAttribute("aria-label", "Open navigation menu");
+      menuToggle.setAttribute(
+        "aria-label",
+        "Open navigation menu"
+      );
     });
   });
 
-  document.addEventListener("keydown", event => {
+  document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
       siteNav.classList.remove("open");
+
       menuToggle.setAttribute("aria-expanded", "false");
-      menuToggle.setAttribute("aria-label", "Open navigation menu");
+      menuToggle.setAttribute(
+        "aria-label",
+        "Open navigation menu"
+      );
     }
   });
 }
