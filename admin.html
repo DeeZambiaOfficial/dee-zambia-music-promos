@@ -139,6 +139,78 @@
     }
 
     [hidden] { display: none !important; }
+    
+/* CUSTOM SONG TAG EDITOR */
+
+.tag-editor {
+  margin: 18px 0;
+  padding: 15px;
+  background: #101014;
+  border: 1px solid #72551f;
+  border-radius: 10px;
+}
+
+.tag-editor label {
+  display: block;
+  margin-bottom: 8px;
+  color: #d9a441;
+  font-weight: bold;
+}
+
+.tag-editor-hint {
+  color: #aaa;
+  font-size: 13px;
+}
+
+.tag-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.tag-input-row input {
+  flex: 1;
+  min-width: 0;
+  margin: 8px 0;
+}
+
+.tag-add-button {
+  flex: 0 0 auto;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid #777;
+  background: #191919;
+  color: #fff;
+  border-radius: 3px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.tag-chip button {
+  margin: 0;
+  padding: 2px 5px;
+  background: transparent;
+  color: #d9a441;
+}
+
+.tag-count {
+  color: #aaa;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
   </style>
 </head>
 
@@ -194,6 +266,41 @@
           maxlength="1000"
           required
         ></textarea>
+        
+<div class="tag-editor">
+  <label>Song Tags</label>
+  <p class="tag-editor-hint">
+    Add artist names, song keywords, genres or anything you want.
+  </p>
+
+  <div class="tag-input-row">
+    <input
+  type="text"
+  class="tag-editor-input"
+  placeholder="Write a tag name..."
+  maxlength="40"
+>
+
+    <button
+      type="button"
+      class="tag-add-button"
+      id="addUploadTag"
+    >
+      Add Tag
+    </button>
+  </div>
+
+  <div class="tag-list" id="uploadTagList"></div>
+  <p class="tag-count" id="uploadTagCount">0/30 tags</p>
+
+  <input
+    type="hidden"
+    name="tags"
+    id="uploadTags"
+    value="[]"
+  >
+</div>
+
 
         <label>Song cover artwork</label>
         <input
@@ -281,6 +388,138 @@
     let featuredExpiry = null;
     let featuredTimer = null;
     let loadingSongs = false;
+    
+/* =========================================
+   CUSTOM SONG TAG MANAGER
+========================================= */
+
+function createTagEditor(container, hiddenInput, initialTags = []) {
+  let tags = Array.isArray(initialTags)
+    ? initialTags
+        .filter(tag => typeof tag === "string")
+        .map(tag => tag.trim())
+        .filter(Boolean)
+        .slice(0, 30)
+    : [];
+
+  const input = container.querySelector(".tag-editor-input");
+  const list = container.querySelector(".tag-list");
+  const count = container.querySelector(".tag-count");
+  const addButton = container.querySelector(".tag-add-button");
+
+  function saveTags() {
+    hiddenInput.value = JSON.stringify(tags);
+  }
+
+  function render() {
+    list.innerHTML = "";
+
+    tags.forEach((tag, index) => {
+      const chip = document.createElement("div");
+      chip.className = "tag-chip";
+
+      const name = document.createElement("span");
+      name.textContent = tag;
+
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.textContent = "Edit";
+      edit.addEventListener("click", () => {
+        const updated = prompt("Edit tag:", tag);
+
+        if (updated === null) return;
+
+        const value = updated.trim();
+
+        if (!value || value.length > 40) {
+          alert("Enter a tag between 1 and 40 characters.");
+          return;
+        }
+
+        if (tags.some((t, i) =>
+          i !== index && t.toLowerCase() === value.toLowerCase()
+        )) {
+          alert("This tag already exists.");
+          return;
+        }
+
+        tags[index] = value;
+        render();
+      });
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "×";
+      remove.setAttribute("aria-label", "Remove " + tag);
+
+      remove.addEventListener("click", () => {
+        tags.splice(index, 1);
+        render();
+      });
+
+      chip.append(name, edit, remove);
+      list.appendChild(chip);
+    });
+
+    count.textContent = `${tags.length}/30 tags`;
+    saveTags();
+  }
+
+  function addTag() {
+    const value = input.value.trim();
+
+    if (!value) return;
+
+    if (value.length > 40) {
+      alert("Each tag must be 40 characters or less.");
+      return;
+    }
+
+    if (tags.length >= 30) {
+      alert("You can add up to 30 tags.");
+      return;
+    }
+
+    if (tags.some(tag =>
+      tag.toLowerCase() === value.toLowerCase()
+    )) {
+      alert("This tag already exists.");
+      return;
+    }
+
+    tags.push(value);
+    input.value = "";
+    render();
+    input.focus();
+  }
+
+  addButton.addEventListener("click", addTag);
+
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      addTag();
+    }
+  });
+
+  render();
+
+  return {
+    getTags: () => [...tags]
+  };
+}
+
+/* INITIALIZE UPLOAD TAGS */
+
+const uploadTagEditor = document.querySelector(
+  "#uploadForm .tag-editor"
+);
+
+const uploadTagManager = createTagEditor(
+  uploadTagEditor,
+  document.getElementById("uploadTags")
+);
+
 
     function showLogin(text = "") {
       authenticated = false;
@@ -690,6 +929,15 @@
           editForm.elements.title.value = track.title;
           editForm.elements.artist.value = track.artist;
           editForm.elements.bio.value = track.bio || "";
+          const editTagsInput = editForm.querySelector(
+  'input[name="tags"]'
+);
+
+createTagEditor(
+  editForm.querySelector(".tag-editor"),
+  editTagsInput,
+  track.tags || []
+);
 
           editButton.addEventListener("click", () => {
             editForm.classList.toggle("open");
