@@ -713,26 +713,23 @@ function showShareMenu() {
           input.style.position = "fixed";
           input.style.opacity = "0";
 
-          document.body.appendChild(input);
-          input.select();
+/* =========================================
+   DEE ZAMBIA ANDROID SONG SHARING
+========================================= */
 
-          const copied = document.execCommand("copy");
-          input.remove();
+const shareButton = document.getElementById("shareButton");
 
-          if (!copied) throw new Error("Copy failed");
-        }
+const shareText =
+  `${currentSongArtist}\n` +
+  `${currentSongTitle} mp3\n` +
+  `Listen and download on Dee Zambia Music Promos:`;
 
-        alert("Song sharing link copied successfully!");
-        closeMenu();
+const shareData = {
+  title: `${currentSongArtist} - ${currentSongTitle} mp3`,
+  text: shareText,
+  url: pageUrl
+};
 
-      } catch (error) {
-        console.error("Copy error:", error);
-        alert("Unable to copy link. Please copy this URL manually:\n" + pageUrl);
-      }
-    });
-}
-
-/* Safely display song details in the sharing menu. */
 function escapeText(value) {
   return String(value || "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -743,30 +740,105 @@ function escapeText(value) {
   })[char]);
 }
 
+function showShareMenu() {
+  if (document.getElementById("dzShareOverlay")) return;
+
+  const overlay = document.createElement("div");
+  overlay.id = "dzShareOverlay";
+
+  overlay.innerHTML = `
+    <div id="dzSharePanel">
+
+      <h2>Share This Song</h2>
+
+      <p>${escapeText(currentSongArtist)} - ${escapeText(currentSongTitle)}</p>
+
+      <div class="dz-share-grid">
+
+        <a class="dz-share-option"
+           href="https://wa.me/?text=${encodeURIComponent(shareText + "\n" + pageUrl)}"
+           target="_blank"
+           rel="noopener">
+          <span class="dz-share-icon">🟢</span>
+          WhatsApp
+        </a>
+
+        <a class="dz-share-option"
+           href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}"
+           target="_blank"
+           rel="noopener">
+          <span class="dz-share-icon">🔵</span>
+          Facebook
+        </a>
+
+        <a class="dz-share-option"
+           href="https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareText)}"
+           target="_blank"
+           rel="noopener">
+          <span class="dz-share-icon">✈️</span>
+          Telegram
+        </a>
+
+        <button class="dz-share-option" id="dzNativeShare" type="button">
+          <span class="dz-share-icon">📲</span>
+          Android Share
+        </button>
+
+      </div>
+
+      <button id="dzShareClose" type="button">Close</button>
+
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  const closeMenu = () => overlay.remove();
+
+  document.getElementById("dzShareClose")
+    .addEventListener("click", closeMenu);
+
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) closeMenu();
+  });
+
+  document.getElementById("dzNativeShare")
+    .addEventListener("click", async () => {
+      if (!navigator.share) {
+        alert("Your browser does not support Android sharing. Please use WhatsApp, Facebook or Telegram.");
+        return;
+      }
+
+      try {
+        await navigator.share(shareData);
+        closeMenu();
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error("Android share error:", error);
+        }
+      }
+    });
+}
+
+/* Open Android sharing directly where supported.
+   Otherwise show the Dee Zambia sharing menu. */
+
 shareButton.addEventListener("click", async () => {
 
-  // Phoenix uses the custom sharing menu.
-  if (isPhoenixBrowser) {
-    showShareMenu();
-    return;
-  }
-
-  // Chrome and other supported browsers use native sharing.
   if (navigator.share) {
     try {
       await navigator.share(shareData);
       return;
-
     } catch (error) {
       if (error.name === "AbortError") return;
 
-      console.error("Native sharing error:", error);
+      console.error("Native share error:", error);
     }
   }
 
-  // Fallback for browsers without native sharing.
   showShareMenu();
 });
+
 
 
 /* =========================================
@@ -1044,7 +1116,7 @@ if (menuToggle && siteNav) {
 </html>`, {
       headers: {
         "Content-Type": "text/html; charset=UTF-8",
-        "Cache-Control": "public, max-age=60"
+        "Cache-Control": "no-store"
       }
     });
 
