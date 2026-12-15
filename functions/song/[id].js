@@ -93,7 +93,7 @@ export async function onRequestGet({ params, env, request }) {
 
     const structuredDataScript = safeJson(structuredData);
 
-    return new Response(`<!doctype html>
+    return new Response(String.raw`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -108,8 +108,6 @@ export async function onRequestGet({ params, env, request }) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="/favicon.ico">
-
-<!-- PREMIUM SONG SHARING PREVIEW -->
 
 <meta property="og:type" content="music.song">
 <meta property="og:site_name" content="deezambiamusicpromos">
@@ -445,56 +443,60 @@ audio.addEventListener("play", async () => {
 
 
 /* =========================================
-   DEE ZAMBIA PREMIUM SONG SHARING
+   DEE ZAMBIA ANDROID NATIVE SONG SHARING
 ========================================= */
 
 const shareButton = document.getElementById("shareButton");
 
 shareButton.addEventListener("click", async () => {
+
   const lineBreak = String.fromCharCode(10);
 
   const shareText =
     currentSongArtist + lineBreak +
-    currentSongTitle + " mp3-" + lineBreak +
-    "deezambiamusicpromos" + lineBreak + lineBreak +
-    "🔗 deezambiamusicpromos.com";
+    currentSongTitle + " mp3" + lineBreak +
+    "Dee Zambia Music Promos";
 
   const shareData = {
-    title: currentSongArtist + " - " + currentSongTitle + " mp3",
+    title: currentSongArtist + " - " + currentSongTitle,
     text: shareText,
     url: pageUrl
   };
 
-  // Open Android's native sharing menu.
-  if (navigator.share) {
-    try {
-      if (
-        !navigator.canShare ||
-        navigator.canShare(shareData)
-      ) {
-        await navigator.share(shareData);
-        return;
-      }
-    } catch (error) {
-      if (error.name === "AbortError") return;
-      console.error("Native sharing failed:", error);
-    }
+  // Native Android / Chrome sharing is required.
+  if (!navigator.share) {
+    alert(
+      "Native sharing is not supported in this browser. " +
+      "Please open Dee Zambia Music Promos directly in Google Chrome on Android."
+    );
+    return;
   }
 
-  // Fallback: copy the song details and link.
-  try {
-    await navigator.clipboard.writeText(
-      shareText + lineBreak + pageUrl
-    );
+  // Check whether this browser accepts the sharing data.
+  if (
+    navigator.canShare &&
+    !navigator.canShare(shareData)
+  ) {
+    alert("This browser cannot share this song using the native sharing menu.");
+    return;
+  }
 
-    alert("Song sharing link copied successfully!");
+  try {
+    // This opens the Android system sharing menu.
+    await navigator.share(shareData);
 
   } catch (error) {
-    console.error("Clipboard error:", error);
 
-    window.prompt(
-      "Copy your song sharing details:",
-      shareText + lineBreak + pageUrl
+    // User closing the Android sharing menu is not an error.
+    if (error.name === "AbortError") {
+      return;
+    }
+
+    console.error("Android native sharing error:", error);
+
+    alert(
+      "Android sharing could not be opened. " +
+      "Please try again using Google Chrome."
     );
   }
 });
@@ -686,6 +688,7 @@ async function loadMusicLibrary() {
 
 loadMusicLibrary();
 
+
 /* =========================================
    SEARCH ALL MUSIC
 ========================================= */
@@ -731,6 +734,7 @@ searchInput.addEventListener("input", () => {
     searchResults.appendChild(link);
   });
 });
+
 
 /* =========================================
    MOBILE NAVIGATION
