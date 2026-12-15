@@ -140,62 +140,86 @@ ${coverUrl ? `<meta name="twitter:image" content="${escapeHtml(coverUrl)}">` : "
   --muted:#aaa49a;
   --line:rgba(181,138,69,.22);
 }
+
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:85px}
 body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;line-height:1.65}
 a{color:inherit}
 button,input{font:inherit}
+
 .site-banner{width:min(100% - 28px,1100px);margin:12px auto}
 .site-banner img{display:block;width:100%;max-height:230px;object-fit:contain;border-radius:12px}
+
 .topbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:15px max(20px,calc((100% - 1100px)/2));background:rgba(8,8,8,.97);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0}
 .brand-mark{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:9px;color:var(--gold-light);font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px}
 .brand-mark span{color:white}
 .brand-name{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;line-height:1.25;letter-spacing:.5px}
 .brand-name small{display:block;color:var(--gold-light);font-size:9px;letter-spacing:2px}
+
 .nav{display:flex;align-items:center;gap:22px}
 .nav a{color:var(--muted);text-decoration:none;font-size:12px;font-weight:600}
 .nav a:hover{color:var(--gold-light)}
+
 .submit-link{color:var(--gold-light);text-decoration:none;font-size:12px;font-weight:700;white-space:nowrap}
+
 .menu-toggle{display:none;width:42px;height:40px;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--gold-light);cursor:pointer}
 .menu-toggle span{display:block;width:19px;height:2px;background:var(--gold-light);margin:4px auto}
+
 .search-area{width:min(100% - 36px,1100px);margin:25px auto}
 .search-box{display:flex;align-items:center;gap:12px;padding:13px 17px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
 .search-box span{color:var(--gold-light);font-size:21px}
 .search-box input{width:100%;background:transparent;border:0;outline:none;color:white;font-size:14px}
 .search-box input::placeholder{color:#817b73}
+
 .container{width:min(100% - 36px,1100px);margin:35px auto 65px}
+
 .breadcrumb{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:24px;color:var(--muted);font-size:12px}
 .breadcrumb a{color:var(--gold-light);text-decoration:none}
 .breadcrumb span{color:#625d55}
+
 .article-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:35px;align-items:start}
 .main-article{min-width:0}
+
 .article-category{display:inline-block;color:var(--gold-light);font-size:10px;font-weight:800;letter-spacing:2px;margin-bottom:12px}
 .article-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(29px,5vw,43px);line-height:1.18;letter-spacing:-.8px;overflow-wrap:anywhere;margin:0 0 12px}
 .article-artist{margin:0;color:var(--gold-light);font-size:17px;font-weight:600}
+
 .article-meta{display:flex;flex-wrap:wrap;gap:16px;color:var(--muted);font-size:12px;margin-top:13px}
 .article-meta span{display:flex;align-items:center;gap:5px}
+
 .gold-line{width:55px;height:2px;background:var(--gold);margin:24px 0}
+
 .artwork-wrap{width:100%;max-width:560px;margin:0 auto 26px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .artwork{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:9px;background:var(--panel-light)}
 .artwork-placeholder{width:100%;aspect-ratio:1;display:grid;place-items:center;background:var(--panel-light);color:var(--gold-light);font-size:70px;border-radius:9px}
+
 .player-section{padding:23px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-top:24px}
 .section-label{color:var(--gold-light);font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;margin:0 0 16px}
 audio{display:block;width:100%;height:48px}
+
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:19px}
+
 .action-btn{display:flex;justify-content:center;align-items:center;gap:9px;min-height:54px;padding:13px;border-radius:8px;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+
 .download-btn{color:#090909;background:var(--gold);border:1px solid var(--gold)}
 .download-btn:hover{background:var(--gold-light)}
+
 .share-btn{color:var(--gold-light);background:transparent;border:1px solid var(--gold)}
 .share-btn:hover{color:#080808;background:var(--gold-light)}
+
 .description-section{margin-top:28px;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
 .description-section h2{margin:0 0 13px;font-family:'Space Grotesk',sans-serif;font-size:19px}
 .description-section p{color:var(--muted);font-size:14px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+
 .sidebar{position:sticky;top:95px;min-width:0}
 .sidebar-section{padding:20px;margin-bottom:20px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+
 .sidebar-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:14px}
 .sidebar-heading h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:16px}
 .sidebar-heading span{color:var(--gold-light);font-size:10px;letter-spacing:1px}
+
 .song-list{display:flex;flex-direction:column;gap:14px}
 .mini-song{display:flex;align-items:center;gap:11px;min-width:0;text-decoration:none}
 .mini-cover{width:65px;height:65px;flex:0 0 65px;object-fit:cover;border-radius:7px;background:var(--panel-light)}
@@ -204,42 +228,162 @@ audio{display:block;width:100%;height:48px}
 .mini-info h3{color:var(--text);font-size:12px;line-height:1.4;margin:0 0 5px;overflow-wrap:anywhere}
 .mini-info p{color:var(--muted);font-size:11px;margin:0}
 .mini-song:hover h3{color:var(--gold-light)}
+
 .article-bottom{margin-top:40px;padding-top:30px;border-top:1px solid var(--line)}
 .article-bottom h2{font-family:'Space Grotesk',sans-serif;font-size:23px;margin:0 0 20px}
+
 .related-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .related-card{display:block;min-width:0;padding:11px;background:var(--panel);border:1px solid var(--line);border-radius:10px;text-decoration:none;transition:border-color .2s}
 .related-card:hover{border-color:var(--gold)}
 .related-cover{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px;background:var(--panel-light);margin-bottom:11px}
 .related-card h3{font-size:13px;line-height:1.45;margin:0 0 5px;overflow-wrap:anywhere}
 .related-card p{color:var(--muted);font-size:11px;margin:0}
+
 .search-results{display:none;margin-top:12px;padding:15px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
 .search-results.active{display:block}
 .search-results a{display:block;padding:10px 0;border-bottom:1px solid var(--line);color:var(--text);font-size:13px;text-decoration:none}
 .search-results a:last-child{border-bottom:0}
 .search-results a:hover{color:var(--gold-light)}
 .empty-message{color:var(--muted);font-size:12px}
+
 footer{padding:35px 20px;text-align:center;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
 .footer-brand{justify-content:center;margin-bottom:15px}
 .footer-note{margin:8px 0}
 footer a{color:var(--gold-light);text-decoration:none}
-@media(max-width:850px){.article-layout{grid-template-columns:minmax(0,1fr) 270px;gap:20px}.nav{gap:12px}.nav a{font-size:11px}}
-@media(max-width:680px){
-.topbar{padding:11px 17px}
-.menu-toggle{display:block}
-.nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:8px 18px;background:#101010;border-bottom:1px solid var(--line)}
-.nav.open{display:flex}
-.nav a{padding:13px 5px;border-bottom:1px solid var(--line);font-size:13px}
-.submit-link{display:none}
-.article-layout{display:flex;flex-direction:column}
-.main-article,.sidebar{width:100%}
-.sidebar{position:static;margin-top:25px}
-.container{margin-top:22px}
-.article-title{font-size:clamp(27px,8vw,36px)}
-.artwork-wrap{max-width:440px}
-.related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.player-section,.description-section{padding:18px}
+
+@media(max-width:850px){
+  .article-layout{grid-template-columns:minmax(0,1fr) 270px;gap:20px}
+  .nav{gap:12px}
+  .nav a{font-size:11px}
 }
-@media(max-width:380px){.actions{grid-template-columns:1fr}.related-grid{gap:10px}.mini-cover{width:55px;height:55px;flex-basis:55px}}
+
+@media(max-width:680px){
+  .topbar{padding:11px 17px}
+  .menu-toggle{display:block}
+
+  .nav{
+    display:none;
+    position:absolute;
+    top:100%;
+    left:0;
+    right:0;
+    flex-direction:column;
+    align-items:stretch;
+    gap:0;
+    padding:8px 18px;
+    background:#101010;
+    border-bottom:1px solid var(--line);
+  }
+
+  .nav.open{display:flex}
+  .nav a{padding:13px 5px;border-bottom:1px solid var(--line);font-size:13px}
+  .submit-link{display:none}
+
+  .article-layout{display:flex;flex-direction:column}
+  .main-article,.sidebar{width:100%}
+  .sidebar{position:static;margin-top:25px}
+  .container{margin-top:22px}
+  .article-title{font-size:clamp(27px,8vw,36px)}
+  .artwork-wrap{max-width:440px}
+  .related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .player-section,.description-section{padding:18px}
+}
+
+@media(max-width:380px){
+  .actions{grid-template-columns:1fr}
+  .related-grid{gap:10px}
+  .mini-cover{width:55px;height:55px;flex-basis:55px}
+}
+
+/* =========================================
+   DEE ZAMBIA UNIVERSAL SHARE MENU
+========================================= */
+
+#dzShareOverlay {
+  position:fixed;
+  inset:0;
+  z-index:999999;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  background:rgba(0,0,0,.78);
+  padding:15px;
+}
+
+#dzSharePanel {
+  width:100%;
+  max-width:430px;
+  padding:25px 20px;
+  background:#141414;
+  border:1px solid rgba(181,138,69,.4);
+  border-radius:18px;
+  color:#fff;
+  box-shadow:0 10px 50px rgba(0,0,0,.6);
+}
+
+#dzSharePanel h2 {
+  margin:0 0 5px;
+  font-size:20px;
+  font-family:'Space Grotesk',sans-serif;
+}
+
+#dzSharePanel p {
+  color:#aaa49a;
+  font-size:12px;
+  margin:0 0 22px;
+  overflow-wrap:anywhere;
+}
+
+.dz-share-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+
+.dz-share-option {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  min-height:85px;
+  padding:12px 5px;
+  border:1px solid rgba(181,138,69,.25);
+  border-radius:11px;
+  background:#1d1d1d;
+  color:white;
+  text-decoration:none;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.dz-share-icon {
+  font-size:27px;
+}
+
+.dz-share-option:active {
+  background:#342719;
+}
+
+#dzShareClose {
+  display:block;
+  width:100%;
+  margin-top:18px;
+  padding:13px;
+  border:1px solid #66502f;
+  border-radius:9px;
+  background:transparent;
+  color:#c49a59;
+  font-weight:700;
+  cursor:pointer;
+}
+
+@media(min-width:600px) {
+  #dzShareOverlay {
+    align-items:center;
+  }
+}
 </style>
 </head>
 
@@ -443,38 +587,186 @@ audio.addEventListener("play", async () => {
 
 
 /* =========================================
-   DEE ZAMBIA ANDROID NATIVE SONG SHARING
+   DEE ZAMBIA UNIVERSAL SONG SHARING
+   Chrome + Phoenix + Android browsers
 ========================================= */
 
 const shareButton = document.getElementById("shareButton");
 
+const shareText =
+  `${currentSongArtist}\n` +
+  `${currentSongTitle} mp3\n` +
+  `Listen and download on Dee Zambia Music Promos:`;
+
+const shareData = {
+  title: `${currentSongArtist} - ${currentSongTitle} mp3`,
+  text: shareText,
+  url: pageUrl
+};
+
+const isPhoenixBrowser =
+  /phoenix|phx/i.test(navigator.userAgent);
+
+function showShareMenu() {
+
+  if (document.getElementById("dzShareOverlay")) return;
+
+  const overlay = document.createElement("div");
+  overlay.id = "dzShareOverlay";
+
+  overlay.innerHTML = `
+    <div id="dzSharePanel">
+
+      <h2>Share This Song</h2>
+
+      <p>${escapeText(currentSongArtist)} - ${escapeText(currentSongTitle)}</p>
+
+      <div class="dz-share-grid">
+
+        <a class="dz-share-option"
+           href="https://wa.me/?text=${encodeURIComponent(
+             shareText + "\n" + pageUrl
+           )}"
+           target="_blank"
+           rel="noopener">
+          <span class="dz-share-icon">🟢</span>
+          WhatsApp
+        </a>
+
+        <a class="dz-share-option"
+           href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}"
+           target="_blank"
+           rel="noopener">
+          <span class="dz-share-icon">🔵</span>
+          Facebook
+        </a>
+
+        <a class="dz-share-option"
+           href="https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareText)}"
+           target="_blank"
+           rel="noopener">
+          <span class="dz-share-icon">✈️</span>
+          Telegram
+        </a>
+
+        <button class="dz-share-option" id="dzNativeShare" type="button">
+          <span class="dz-share-icon">📲</span>
+          Android Share
+        </button>
+
+        <button class="dz-share-option" id="dzCopyShare" type="button">
+          <span class="dz-share-icon">🔗</span>
+          Copy Link
+        </button>
+
+      </div>
+
+      <button id="dzShareClose" type="button">
+        Close
+      </button>
+
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  function closeMenu() {
+    overlay.remove();
+  }
+
+  document.getElementById("dzShareClose")
+    .addEventListener("click", closeMenu);
+
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) closeMenu();
+  });
+
+  document.getElementById("dzNativeShare")
+    .addEventListener("click", async () => {
+
+      if (!navigator.share) {
+        alert("Native sharing is unavailable. Choose another sharing option.");
+        return;
+      }
+
+      try {
+        await navigator.share(shareData);
+        closeMenu();
+
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error("Android sharing error:", error);
+          alert("Unable to open Android sharing.");
+        }
+      }
+    });
+
+  document.getElementById("dzCopyShare")
+    .addEventListener("click", async () => {
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(pageUrl);
+        } else {
+          const input = document.createElement("textarea");
+          input.value = pageUrl;
+          input.style.position = "fixed";
+          input.style.opacity = "0";
+
+          document.body.appendChild(input);
+          input.select();
+
+          const copied = document.execCommand("copy");
+          input.remove();
+
+          if (!copied) throw new Error("Copy failed");
+        }
+
+        alert("Song sharing link copied successfully!");
+        closeMenu();
+
+      } catch (error) {
+        console.error("Copy error:", error);
+        alert("Unable to copy link. Please copy this URL manually:\n" + pageUrl);
+      }
+    });
+}
+
+/* Safely display song details in the sharing menu. */
+function escapeText(value) {
+  return String(value || "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
 shareButton.addEventListener("click", async () => {
-  const shareText =
-    `${currentSongArtist}\n` +
-    `${currentSongTitle} mp3-\n` +
-    `deezambiamusicpromos\n\n` +
-    `🔗 deezambiamusicpromos.com`;
 
-  const shareData = {
-    title: `${currentSongArtist} - ${currentSongTitle} mp3`,
-    text: shareText,
-    url: pageUrl
-  };
+  // Phoenix uses the custom sharing menu.
+  if (isPhoenixBrowser) {
+    showShareMenu();
+    return;
+  }
 
-  try {
-    if (navigator.share) {
+  // Chrome and other supported browsers use native sharing.
+  if (navigator.share) {
+    try {
       await navigator.share(shareData);
-    } else {
-      alert("Your browser does not support Android sharing.");
-    }
-  } catch (error) {
-    if (error.name !== "AbortError") {
+      return;
+
+    } catch (error) {
+      if (error.name === "AbortError") return;
+
       console.error("Native sharing error:", error);
-      alert("Unable to open the sharing menu. Try using Chrome.");
     }
   }
-});
 
+  // Fallback for browsers without native sharing.
+  showShareMenu();
+});
 
 
 /* =========================================
@@ -758,6 +1050,7 @@ if (menuToggle && siteNav) {
 
   } catch (error) {
     console.error("Song page error:", error);
+
     return new Response("Unable to load song.", {
       status: 500
     });
