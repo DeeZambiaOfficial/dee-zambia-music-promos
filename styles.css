@@ -1576,6 +1576,114 @@ footer p {
 }
 
 
+/* =========================================
+   MOBILE HORIZONTAL OVERFLOW CORRECTION
+========================================= */
+
+html {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+main,
+.topbar,
+footer,
+section {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.hero,
+.hero-copy,
+.hero-art,
+.feature-card,
+.feature-info,
+.featured-music,
+.about-section,
+.magazine-grid,
+.track-list {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.hero > *,
+.feature-card > * {
+  min-width: 0;
+}
+
+img,
+video,
+audio,
+iframe {
+  max-width: 100%;
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    width: 100%;
+    max-width: 100%;
+    gap: 8px;
+  }
+
+  .brand {
+    min-width: 0;
+  }
+
+  .brand-name {
+    overflow-wrap: anywhere;
+  }
+
+  .hero-art {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .hero-disc {
+    max-width: 78vw;
+  }
+
+  .featured-music {
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .about-section {
+    width: auto;
+  }
+
+  .submit-banner {
+    min-width: 0;
+  }
+}
+/* MOBILE HORIZONTAL OVERFLOW FIX */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+@media (max-width: 760px) {
+  .ambient-one {
+    left: -210px;
+  }
+
+  .ambient-two {
+    right: -210px;
+  }
+
+  .hero-art {
+    overflow: clip;
+  }
+}
 
 
 
