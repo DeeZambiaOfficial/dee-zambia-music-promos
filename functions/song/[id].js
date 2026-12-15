@@ -126,8 +126,9 @@ ${coverUrl ?
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${artist} - ${title} mp3">
 <meta name="twitter:description" content="Listen and download on Dee Zambia Music Promos.">
-${coverUrl ? `<meta name="twitter:image" content="${escapeHtml(coverUrl)}">` : ""}
-
+${coverUrl
+  ? '<meta name="twitter:image" content="' + escapeHtml(coverUrl) + '">'
+  : ""}
 <script type="application/ld+json">${structuredDataScript}</script>
 
 <style>
