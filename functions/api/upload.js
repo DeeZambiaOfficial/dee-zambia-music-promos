@@ -98,12 +98,16 @@ if (tagsValue !== null) {
     );
   }
 
-  tags = [...new Set(
-    tags
-      .filter(tag => typeof tag === "string")
-      .map(tag => tag.trim())
-      .filter(Boolean)
-  )];
+  if (tags.some(tag => typeof tag !== "string")) {
+  return Response.json(
+    { error: "Invalid song tags." },
+    { status: 400 }
+  );
+}
+
+tags = [...new Set(
+  tags.map(tag => tag.trim()).filter(Boolean)
+)];
 
   if (tags.some(tag => tag.length > 40)) {
     return Response.json(
@@ -313,17 +317,22 @@ if (
     uploadedKeys.push(key);
 
     await env.MUSIC_BUCKET.put(
-      `${key}.json`,
-      JSON.stringify({
-  title,
-  artist,
-  bio,
-  coverKey,
-  tags
-})
-      { httpMetadata: { contentType: "application/json" } }
-    );
-    uploadedKeys.push(`${key}.json`);
+  `${key}.json`,
+  JSON.stringify({
+    title,
+    artist,
+    bio,
+    coverKey,
+    tags
+  }),
+  {
+    httpMetadata: {
+      contentType: "application/json"
+    }
+  }
+);
+
+uploadedKeys.push(`${key}.json`);
 
     return Response.json(
   {
