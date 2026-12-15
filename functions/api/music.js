@@ -109,6 +109,11 @@ export async function onRequestGet({ env }) {
 
         const views = playCounts.get(songId) || 0;
 
+        // R2 upload date, expressed as Unix milliseconds.
+        const uploadedAt = object.uploaded
+          ? new Date(object.uploaded).getTime()
+          : 0;
+
         return {
           key: object.key,
           title,
@@ -116,11 +121,17 @@ export async function onRequestGet({ env }) {
           views,
           bio,
           cover,
+          uploadedAt: Number.isFinite(uploadedAt)
+            ? uploadedAt
+            : 0,
           url: `/api/stream?key=${encodedKey}`,
           downloadUrl: `/api/stream?key=${encodedKey}&download=1&filename=${encodeURIComponent(title)}`
         };
       })
     );
+
+    // Sort newest uploads first.
+    tracks.sort((a, b) => b.uploadedAt - a.uploadedAt);
 
     // Validate the featured song and its 48-hour expiry.
     const audioKeys = new Set(
@@ -160,14 +171,12 @@ export async function onRequestGet({ env }) {
           featuredExpiresAt = settings.expiresAt;
 
         } else {
-          // Remove expired, invalid or missing-song settings.
           await env.MUSIC_BUCKET.delete(
             "_settings/featured.json"
           );
         }
 
       } catch {
-        // Remove damaged featured settings.
         await env.MUSIC_BUCKET.delete(
           "_settings/featured.json"
         );
@@ -188,6 +197,8 @@ export async function onRequestGet({ env }) {
     );
 
   } catch (error) {
+    console.error("Music library error:", error);
+
     return Response.json(
       { error: "Unable to load music library." },
       {
