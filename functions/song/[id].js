@@ -53,7 +53,6 @@ export async function onRequestGet({ params, env, request }) {
 
     const origin = new URL(request.url).origin;
     const pageUrl = `${origin}/song/${id}`;
-
     const downloadName = `${rawArtist} - ${rawTitle}`;
 
     const audioUrl =
@@ -101,15 +100,12 @@ export async function onRequestGet({ params, env, request }) {
 <meta name="theme-color" content="#080808">
 
 <title>${title} - ${artist} | Dee Zambia Music Promos</title>
-
 <meta name="description" content="${escapeHtml(description)}">
 <link rel="canonical" href="${escapeHtml(pageUrl)}">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-
 <link rel="icon" href="/favicon.ico">
 
 <meta property="og:type" content="music.song">
@@ -128,691 +124,115 @@ ${coverUrl ? `<meta name="twitter:image" content="${escapeHtml(coverUrl)}">` : "
 
 <style>
 :root {
-  --bg: #080808;
-  --panel: #121212;
-  --panel-light: #191714;
-  --gold: #B58A45;
-  --gold-light: #C49A59;
-  --text: #f5f3ef;
-  --muted: #aaa49a;
-  --line: rgba(181,138,69,.22);
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 85px;
-}
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'DM Sans', sans-serif;
-  line-height: 1.65;
-}
-
-a {
-  color: inherit;
-}
-
-button,
-input {
-  font: inherit;
-}
-
-.site-banner {
-  width: min(100% - 28px, 1100px);
-  margin: 12px auto;
-}
-
-.site-banner img {
-  display: block;
-  width: 100%;
-  max-height: 230px;
-  object-fit: contain;
-  border-radius: 12px;
-}
-
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 15px max(20px, calc((100% - 1100px)/2));
-  background: rgba(8,8,8,.97);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  flex-shrink: 0;
-}
-
-.brand-mark {
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--gold);
-  border-radius: 9px;
-  color: var(--gold-light);
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 700;
-  font-size: 18px;
-}
-
-.brand-mark span {
-  color: white;
-}
-
-.brand-name {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: .5px;
-}
-
-.brand-name small {
-  display: block;
-  color: var(--gold-light);
-  font-size: 9px;
-  letter-spacing: 2px;
-}
-
-.nav {
-  display: flex;
-  align-items: center;
-  gap: 22px;
-}
-
-.nav a {
-  color: var(--muted);
-  text-decoration: none;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.nav a:hover {
-  color: var(--gold-light);
-}
-
-.submit-link {
-  color: var(--gold-light);
-  text-decoration: none;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.menu-toggle {
-  display: none;
-  width: 42px;
-  height: 40px;
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  color: var(--gold-light);
-  cursor: pointer;
-}
-
-.menu-toggle span {
-  display: block;
-  width: 19px;
-  height: 2px;
-  background: var(--gold-light);
-  margin: 4px auto;
-}
-
-.search-area {
-  width: min(100% - 36px, 1100px);
-  margin: 25px auto;
-}
-
-.search-box {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 13px 17px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-
-.search-box span {
-  color: var(--gold-light);
-  font-size: 21px;
-}
-
-.search-box input {
-  width: 100%;
-  background: transparent;
-  border: 0;
-  outline: none;
-  color: white;
-  font-size: 14px;
-}
-
-.search-box input::placeholder {
-  color: #817b73;
-}
-
-.container {
-  width: min(100% - 36px, 1100px);
-  margin: 35px auto 65px;
-}
-
-.breadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
-  margin-bottom: 24px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.breadcrumb a {
-  color: var(--gold-light);
-  text-decoration: none;
-}
-
-.breadcrumb span {
-  color: #625d55;
-}
-
-.article-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 310px;
-  gap: 35px;
-  align-items: start;
-}
-
-.main-article {
-  min-width: 0;
-}
-
-.article-category {
-  display: inline-block;
-  color: var(--gold-light);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 2px;
-  margin-bottom: 12px;
-}
-
-.article-title {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: clamp(29px, 5vw, 43px);
-  line-height: 1.18;
-  letter-spacing: -.8px;
-  overflow-wrap: anywhere;
-  margin: 0 0 12px;
-}
-
-.article-artist {
-  margin: 0;
-  color: var(--gold-light);
-  font-size: 17px;
-  font-weight: 600;
-}
-
-.article-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  color: var(--muted);
-  font-size: 12px;
-  margin-top: 13px;
-}
-
-.article-meta span {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.gold-line {
-  width: 55px;
-  height: 2px;
-  background: var(--gold);
-  margin: 24px 0;
-}
-
-.artwork-wrap {
-  width: 100%;
-  max-width: 560px;
-  margin: 0 auto 26px;
-  padding: 10px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-}
-
-.artwork {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  border-radius: 9px;
-  background: var(--panel-light);
-}
-
-.artwork-placeholder {
-  width: 100%;
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  background: var(--panel-light);
-  color: var(--gold-light);
-  font-size: 70px;
-  border-radius: 9px;
-}
-
-.player-section {
-  padding: 23px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  margin-top: 24px;
-}
-
-.section-label {
-  color: var(--gold-light);
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 15px;
-  font-weight: 700;
-  margin: 0 0 16px;
-}
-
-audio {
-  display: block;
-  width: 100%;
-  height: 48px;
-}
-
-.actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 13px;
-  margin-top: 19px;
-}
-
-.action-btn {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 9px;
-  min-height: 54px;
-  padding: 13px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 800;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background .2s, color .2s, border-color .2s;
-}
-
-.download-btn {
-  color: #090909;
-  background: var(--gold);
-  border: 1px solid var(--gold);
-}
-
-.download-btn:hover {
-  background: var(--gold-light);
-}
-
-.share-btn {
-  color: var(--gold-light);
-  background: transparent;
-  border: 1px solid var(--gold);
-}
-
-.share-btn:hover {
-  color: #080808;
-  background: var(--gold-light);
-}
-
-.description-section {
-  margin-top: 28px;
-  padding: 24px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-
-.description-section h2 {
-  margin: 0 0 13px;
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 19px;
-}
-
-.description-section p {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.9;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  margin: 0;
-}
-
-.sidebar {
-  position: sticky;
-  top: 95px;
-  min-width: 0;
-}
-
-.sidebar-section {
-  padding: 20px;
-  margin-bottom: 20px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-
-.sidebar-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 14px;
-}
-
-.sidebar-heading h2 {
-  margin: 0;
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 16px;
-}
-
-.sidebar-heading span {
-  color: var(--gold-light);
-  font-size: 10px;
-  letter-spacing: 1px;
-}
-
-.song-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.mini-song {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-width: 0;
-  text-decoration: none;
-}
-
-.mini-cover {
-  width: 65px;
-  height: 65px;
-  flex: 0 0 65px;
-  object-fit: cover;
-  border-radius: 7px;
-  background: var(--panel-light);
-}
-
-.mini-placeholder {
-  display: grid;
-  place-items: center;
-  color: var(--gold-light);
-  font-size: 24px;
-}
-
-.mini-info {
-  min-width: 0;
-  flex: 1;
-}
-
-.mini-info h3 {
-  color: var(--text);
-  font-size: 12px;
-  line-height: 1.4;
-  margin: 0 0 5px;
-  overflow-wrap: anywhere;
-}
-
-.mini-info p {
-  color: var(--muted);
-  font-size: 11px;
-  margin: 0;
-}
-
-.mini-song:hover h3 {
-  color: var(--gold-light);
-}
-
-.article-bottom {
-  margin-top: 40px;
-  padding-top: 30px;
-  border-top: 1px solid var(--line);
-}
-
-.article-bottom h2 {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 23px;
-  margin: 0 0 20px;
-}
-
-.related-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.related-card {
-  display: block;
-  min-width: 0;
-  padding: 11px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  text-decoration: none;
-  transition: border-color .2s;
-}
-
-.related-card:hover {
-  border-color: var(--gold);
-}
-
-.related-cover {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1;
-  object-fit: cover;
-  border-radius: 7px;
-  background: var(--panel-light);
-  margin-bottom: 11px;
-}
-
-.related-card h3 {
-  font-size: 13px;
-  line-height: 1.45;
-  margin: 0 0 5px;
-  overflow-wrap: anywhere;
-}
-
-.related-card p {
-  color: var(--muted);
-  font-size: 11px;
-  margin: 0;
-}
-
-.search-results {
-  display: none;
-  margin-top: 12px;
-  padding: 15px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-
-.search-results.active {
-  display: block;
-}
-
-.search-results a {
-  display: block;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
-  color: var(--text);
-  font-size: 13px;
-  text-decoration: none;
-}
-
-.search-results a:last-child {
-  border-bottom: 0;
-}
-
-.search-results a:hover {
-  color: var(--gold-light);
-}
-
-.empty-message {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-footer {
-  padding: 35px 20px;
-  text-align: center;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.footer-brand {
-  justify-content: center;
-  margin-bottom: 15px;
-}
-
-.footer-note {
-  margin: 8px 0;
-}
-
-footer a {
-  color: var(--gold-light);
-  text-decoration: none;
-}
-
-@media(max-width: 850px) {
-  .article-layout {
-    grid-template-columns: minmax(0, 1fr) 270px;
-    gap: 20px;
-  }
-
-  .nav {
-    gap: 12px;
-  }
-
-  .nav a {
-    font-size: 11px;
-  }
-}
-
-@media(max-width: 680px) {
-  .topbar {
-    padding: 11px 17px;
-  }
-
-  .menu-toggle {
-    display: block;
-  }
-
-  .nav {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    padding: 8px 18px;
-    background: #101010;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .nav.open {
-    display: flex;
-  }
-
-  .nav a {
-    padding: 13px 5px;
-    border-bottom: 1px solid var(--line);
-    font-size: 13px;
-  }
-
-  .submit-link {
-    display: none;
-  }
-
-  .article-layout {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .main-article,
-  .sidebar {
-    width: 100%;
-  }
-
-  .sidebar {
-    position: static;
-    margin-top: 25px;
-  }
-
-  .container {
-    margin-top: 22px;
-  }
-
-  .article-title {
-    font-size: clamp(27px, 8vw, 36px);
-  }
-
-  .artwork-wrap {
-    max-width: 440px;
-  }
-
-  .related-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .player-section,
-  .description-section {
-    padding: 18px;
-  }
-}
-
-@media(max-width: 380px) {
-  .actions {
-    grid-template-columns: 1fr;
-  }
-
-  .related-grid {
-    gap: 10px;
-  }
-
-  .mini-cover {
-    width: 55px;
-    height: 55px;
-    flex-basis: 55px;
-  }
-}
+  --bg:#080808;
+  --panel:#121212;
+  --panel-light:#191714;
+  --gold:#B58A45;
+  --gold-light:#C49A59;
+  --text:#f5f3ef;
+  --muted:#aaa49a;
+  --line:rgba(181,138,69,.22);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:85px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;line-height:1.65}
+a{color:inherit}
+button,input{font:inherit}
+.site-banner{width:min(100% - 28px,1100px);margin:12px auto}
+.site-banner img{display:block;width:100%;max-height:230px;object-fit:contain;border-radius:12px}
+.topbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:15px max(20px,calc((100% - 1100px)/2));background:rgba(8,8,8,.97);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0}
+.brand-mark{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:9px;color:var(--gold-light);font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px}
+.brand-mark span{color:white}
+.brand-name{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;line-height:1.25;letter-spacing:.5px}
+.brand-name small{display:block;color:var(--gold-light);font-size:9px;letter-spacing:2px}
+.nav{display:flex;align-items:center;gap:22px}
+.nav a{color:var(--muted);text-decoration:none;font-size:12px;font-weight:600}
+.nav a:hover{color:var(--gold-light)}
+.submit-link{color:var(--gold-light);text-decoration:none;font-size:12px;font-weight:700;white-space:nowrap}
+.menu-toggle{display:none;width:42px;height:40px;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--gold-light);cursor:pointer}
+.menu-toggle span{display:block;width:19px;height:2px;background:var(--gold-light);margin:4px auto}
+.search-area{width:min(100% - 36px,1100px);margin:25px auto}
+.search-box{display:flex;align-items:center;gap:12px;padding:13px 17px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.search-box span{color:var(--gold-light);font-size:21px}
+.search-box input{width:100%;background:transparent;border:0;outline:none;color:white;font-size:14px}
+.search-box input::placeholder{color:#817b73}
+.container{width:min(100% - 36px,1100px);margin:35px auto 65px}
+.breadcrumb{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:24px;color:var(--muted);font-size:12px}
+.breadcrumb a{color:var(--gold-light);text-decoration:none}
+.breadcrumb span{color:#625d55}
+.article-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:35px;align-items:start}
+.main-article{min-width:0}
+.article-category{display:inline-block;color:var(--gold-light);font-size:10px;font-weight:800;letter-spacing:2px;margin-bottom:12px}
+.article-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(29px,5vw,43px);line-height:1.18;letter-spacing:-.8px;overflow-wrap:anywhere;margin:0 0 12px}
+.article-artist{margin:0;color:var(--gold-light);font-size:17px;font-weight:600}
+.article-meta{display:flex;flex-wrap:wrap;gap:16px;color:var(--muted);font-size:12px;margin-top:13px}
+.article-meta span{display:flex;align-items:center;gap:5px}
+.gold-line{width:55px;height:2px;background:var(--gold);margin:24px 0}
+.artwork-wrap{width:100%;max-width:560px;margin:0 auto 26px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.artwork{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:9px;background:var(--panel-light)}
+.artwork-placeholder{width:100%;aspect-ratio:1;display:grid;place-items:center;background:var(--panel-light);color:var(--gold-light);font-size:70px;border-radius:9px}
+.player-section{padding:23px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-top:24px}
+.section-label{color:var(--gold-light);font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;margin:0 0 16px}
+audio{display:block;width:100%;height:48px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:19px}
+.action-btn{display:flex;justify-content:center;align-items:center;gap:9px;min-height:54px;padding:13px;border-radius:8px;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.download-btn{color:#090909;background:var(--gold);border:1px solid var(--gold)}
+.download-btn:hover{background:var(--gold-light)}
+.share-btn{color:var(--gold-light);background:transparent;border:1px solid var(--gold)}
+.share-btn:hover{color:#080808;background:var(--gold-light)}
+.description-section{margin-top:28px;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.description-section h2{margin:0 0 13px;font-family:'Space Grotesk',sans-serif;font-size:19px}
+.description-section p{color:var(--muted);font-size:14px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.sidebar{position:sticky;top:95px;min-width:0}
+.sidebar-section{padding:20px;margin-bottom:20px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.sidebar-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.sidebar-heading h2{margin:0;font-family:'Space Grotesk',sans-serif;font-size:16px}
+.sidebar-heading span{color:var(--gold-light);font-size:10px;letter-spacing:1px}
+.song-list{display:flex;flex-direction:column;gap:14px}
+.mini-song{display:flex;align-items:center;gap:11px;min-width:0;text-decoration:none}
+.mini-cover{width:65px;height:65px;flex:0 0 65px;object-fit:cover;border-radius:7px;background:var(--panel-light)}
+.mini-placeholder{display:grid;place-items:center;color:var(--gold-light);font-size:24px}
+.mini-info{min-width:0;flex:1}
+.mini-info h3{color:var(--text);font-size:12px;line-height:1.4;margin:0 0 5px;overflow-wrap:anywhere}
+.mini-info p{color:var(--muted);font-size:11px;margin:0}
+.mini-song:hover h3{color:var(--gold-light)}
+.article-bottom{margin-top:40px;padding-top:30px;border-top:1px solid var(--line)}
+.article-bottom h2{font-family:'Space Grotesk',sans-serif;font-size:23px;margin:0 0 20px}
+.related-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.related-card{display:block;min-width:0;padding:11px;background:var(--panel);border:1px solid var(--line);border-radius:10px;text-decoration:none;transition:border-color .2s}
+.related-card:hover{border-color:var(--gold)}
+.related-cover{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px;background:var(--panel-light);margin-bottom:11px}
+.related-card h3{font-size:13px;line-height:1.45;margin:0 0 5px;overflow-wrap:anywhere}
+.related-card p{color:var(--muted);font-size:11px;margin:0}
+.search-results{display:none;margin-top:12px;padding:15px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.search-results.active{display:block}
+.search-results a{display:block;padding:10px 0;border-bottom:1px solid var(--line);color:var(--text);font-size:13px;text-decoration:none}
+.search-results a:last-child{border-bottom:0}
+.search-results a:hover{color:var(--gold-light)}
+.empty-message{color:var(--muted);font-size:12px}
+footer{padding:35px 20px;text-align:center;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.footer-brand{justify-content:center;margin-bottom:15px}
+.footer-note{margin:8px 0}
+footer a{color:var(--gold-light);text-decoration:none}
+@media(max-width:850px){.article-layout{grid-template-columns:minmax(0,1fr) 270px;gap:20px}.nav{gap:12px}.nav a{font-size:11px}}
+@media(max-width:680px){
+.topbar{padding:11px 17px}
+.menu-toggle{display:block}
+.nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:8px 18px;background:#101010;border-bottom:1px solid var(--line)}
+.nav.open{display:flex}
+.nav a{padding:13px 5px;border-bottom:1px solid var(--line);font-size:13px}
+.submit-link{display:none}
+.article-layout{display:flex;flex-direction:column}
+.main-article,.sidebar{width:100%}
+.sidebar{position:static;margin-top:25px}
+.container{margin-top:22px}
+.article-title{font-size:clamp(27px,8vw,36px)}
+.artwork-wrap{max-width:440px}
+.related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.player-section,.description-section{padding:18px}
+}
+@media(max-width:380px){.actions{grid-template-columns:1fr}.related-grid{gap:10px}.mini-cover{width:55px;height:55px;flex-basis:55px}}
 </style>
 </head>
 
@@ -820,24 +240,19 @@ footer a {
 
 <div class="site-banner">
   <a href="/" aria-label="Dee Zambia Music Promos home">
-    <img src="/dee-zambia-banner.png"
-      alt="Dee Zambia Music Promos">
+    <img src="/dee-zambia-banner.png" alt="Dee Zambia Music Promos">
   </a>
 </div>
 
 <header class="topbar">
   <a class="brand" href="/">
     <span class="brand-mark">DZ<span>♪</span></span>
-    <span class="brand-name">
-      DEE ZAMBIA
-      <small>MUSIC PROMOS</small>
-    </span>
+    <span class="brand-name">DEE ZAMBIA<small>MUSIC PROMOS</small></span>
   </a>
 
   <button class="menu-toggle" type="button"
     aria-label="Open navigation menu"
-    aria-expanded="false"
-    aria-controls="siteNav">
+    aria-expanded="false" aria-controls="siteNav">
     <span></span><span></span><span></span>
   </button>
 
@@ -849,9 +264,7 @@ footer a {
     <a href="/#latest">Latest Music</a>
   </nav>
 
-  <a class="submit-link" href="/#contact">
-    Submit music ↗
-  </a>
+  <a class="submit-link" href="/#contact">Submit music ↗</a>
 </header>
 
 <div class="search-area">
@@ -865,7 +278,6 @@ footer a {
 </div>
 
 <main class="container">
-
   <div class="breadcrumb">
     <a href="/">Home</a>
     <span>/</span>
@@ -875,15 +287,10 @@ footer a {
   </div>
 
   <div class="article-layout">
-
     <article class="main-article">
-
-      <span class="article-category">
-        MUSIC RELEASE / DEE ZAMBIA MUSIC PROMOS
-      </span>
+      <span class="article-category">MUSIC RELEASE / DEE ZAMBIA MUSIC PROMOS</span>
 
       <h1 class="article-title">${title}</h1>
-
       <p class="article-artist">${artist}</p>
 
       <div class="article-meta">
@@ -896,9 +303,7 @@ footer a {
 
       <div class="artwork-wrap">
         ${coverUrl
-          ? `<img class="artwork"
-              src="${escapeHtml(coverUrl)}"
-              alt="${title} cover artwork">`
+          ? `<img class="artwork" src="${escapeHtml(coverUrl)}" alt="${title} cover artwork">`
           : `<div class="artwork-placeholder">♫</div>`
         }
       </div>
@@ -912,13 +317,11 @@ footer a {
         </audio>
 
         <div class="actions">
-          <a class="action-btn download-btn"
-            href="${escapeHtml(downloadUrl)}">
+          <a class="action-btn download-btn" href="${escapeHtml(downloadUrl)}">
             ↓ Download Song
           </a>
 
-          <button class="action-btn share-btn"
-            id="shareButton" type="button">
+          <button class="action-btn share-btn" id="shareButton" type="button">
             ↗ Share Song
           </button>
         </div>
@@ -935,17 +338,14 @@ footer a {
           <p class="empty-message">Discovering related releases...</p>
         </div>
       </section>
-
     </article>
 
     <aside class="sidebar">
-
       <section class="sidebar-section">
         <div class="sidebar-heading">
           <h2>Trending Music</h2>
           <span>POPULAR</span>
         </div>
-
         <div class="song-list" id="trendingSongs">
           <p class="empty-message">Loading trending music...</p>
         </div>
@@ -956,32 +356,22 @@ footer a {
           <h2>Popular Music</h2>
           <span>NEW MUSIC</span>
         </div>
-
         <div class="song-list" id="latestSongs">
           <p class="empty-message">Loading latest releases...</p>
         </div>
       </section>
-
     </aside>
-
   </div>
 </main>
 
 <footer>
   <a class="brand footer-brand" href="/">
     <span class="brand-mark">DZ<span>♪</span></span>
-    <span class="brand-name">
-      DEE ZAMBIA
-      <small>MUSIC PROMOS</small>
-    </span>
+    <span class="brand-name">DEE ZAMBIA<small>MUSIC PROMOS</small></span>
   </a>
 
   <p>Promoting the sound. Celebrating the culture.</p>
-
-  <p class="footer-note">
-    Discover music, support artists and share new sounds.
-  </p>
-
+  <p class="footer-note">Discover music, support artists and share new sounds.</p>
   <p>© ${new Date().getFullYear()} Dee Zambia Music Promos. All rights reserved.</p>
 </footer>
 
@@ -1001,10 +391,7 @@ async function loadSongViews() {
   try {
     const response = await fetch(
       "/api/plays/" + encodeURIComponent(songId),
-      {
-        credentials: "same-origin",
-        cache: "no-store"
-      }
+      { credentials: "same-origin", cache: "no-store" }
     );
 
     if (!response.ok) throw new Error("Could not load views.");
@@ -1013,8 +400,7 @@ async function loadSongViews() {
     const views = Number(data.views || 0);
 
     viewDisplay.textContent =
-      views.toLocaleString() +
-      (views === 1 ? " view" : " views");
+      views.toLocaleString() + (views === 1 ? " view" : " views");
 
   } catch (error) {
     console.error("View count error:", error);
@@ -1026,16 +412,12 @@ loadSongViews();
 
 audio.addEventListener("play", async () => {
   if (viewRequestSent) return;
-
   viewRequestSent = true;
 
   try {
     const response = await fetch(
       "/api/plays/" + encodeURIComponent(songId),
-      {
-        method: "POST",
-        credentials: "same-origin"
-      }
+      { method: "POST", credentials: "same-origin" }
     );
 
     if (!response.ok) throw new Error("Could not record play.");
@@ -1044,8 +426,7 @@ audio.addEventListener("play", async () => {
     const views = Number(data.views || 0);
 
     viewDisplay.textContent =
-      views.toLocaleString() +
-      (views === 1 ? " view" : " views");
+      views.toLocaleString() + (views === 1 ? " view" : " views");
 
   } catch (error) {
     console.error("Play count error:", error);
@@ -1053,32 +434,30 @@ audio.addEventListener("play", async () => {
   }
 });
 
-document.getElementById("shareButton")
-  .addEventListener("click", async () => {
+document.getElementById("shareButton").addEventListener("click", async () => {
+  const shareData = {
+    title: currentSongTitle + " - " + currentSongArtist,
+    text: "Listen to " + currentSongTitle +
+      " by " + currentSongArtist +
+      " on Dee Zambia Music Promos.",
+    url: pageUrl
+  };
 
-    const shareData = {
-      title: currentSongTitle + " - " + currentSongArtist,
-      text: "Listen to " + currentSongTitle +
-        " by " + currentSongArtist +
-        " on Dee Zambia Music Promos.",
-      url: pageUrl
-    };
-
-    try {
-      if (navigator.share) {
-        await navigator.share(shareData);
-      } else if (navigator.clipboard) {
-        await navigator.clipboard.writeText(pageUrl);
-        alert("Song link copied!");
-      } else {
-        window.prompt("Copy this song link:", pageUrl);
-      }
-    } catch (error) {
-      if (error.name !== "AbortError") {
-        window.prompt("Copy this song link:", pageUrl);
-      }
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+    } else if (navigator.clipboard) {
+      await navigator.clipboard.writeText(pageUrl);
+      alert("Song link copied!");
+    } else {
+      window.prompt("Copy this song link:", pageUrl);
     }
-  });
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      window.prompt("Copy this song link:", pageUrl);
+    }
+  }
+});
 
 /* =========================================
    RELATED AND TRENDING MUSIC
@@ -1170,88 +549,21 @@ function renderMusicLists() {
     getTrackId(track) !== songId
   );
 
-  // Show the available song even when it is the only song.
-  const displayTracks = otherTracks.length
-    ? otherTracks
-    : validTracks;
-
-  const trending = [...displayTracks]
-    .sort((a, b) =>
-      Number(b.views || 0) - Number(a.views || 0)
-    )
-    .slice(0, 6);
-
-  const popular = [...displayTracks]
-    .sort((a, b) =>
-      Number(b.views || 0) - Number(a.views || 0)
-    )
-    .slice(0, 6);
-
-  const relatedSource = otherTracks.length
-    ? otherTracks
-    : validTracks;
-
-  const related = [...relatedSource]
-    .sort((a, b) => {
-      const aArtist =
-        String(a.artist || "").toLowerCase() ===
-        String(currentSongArtist || "").toLowerCase() ? 1 : 0;
-
-      const bArtist =
-        String(b.artist || "").toLowerCase() ===
-        String(currentSongArtist || "").toLowerCase() ? 1 : 0;
-
-      return bArtist - aArtist;
-    })
-    .slice(0, 6);
-
-  const trendingContainer =
-    document.getElementById("trendingSongs");
-
-  const popularContainer =
-    document.getElementById("latestSongs");
-
-  const relatedContainer =
-    document.getElementById("relatedSongs");
-
-  trendingContainer.replaceChildren();
-  popularContainer.replaceChildren();
-  relatedContainer.replaceChildren();
-
-  if (!validTracks.length) {
-    trendingContainer.textContent = "No music available yet.";
-    popularContainer.textContent = "No music available yet.";
-    relatedContainer.textContent = "More music coming soon.";
-    return;
-
-function renderMusicLists() {
-  const validTracks = allTracks.filter(track =>
-    /^[a-f0-9-]+$/i.test(getTrackId(track))
-  );
-
-  const otherTracks = validTracks.filter(track =>
-    getTrackId(track) !== songId
-  );
-
-  // Trending and popular can show the current song
+  // Trending and popular show the current song
   // when it is the only available release.
   const displayTracks = otherTracks.length
     ? otherTracks
     : validTracks;
 
   const trending = [...displayTracks]
-    .sort((a, b) =>
-      Number(b.views || 0) - Number(a.views || 0)
-    )
+    .sort((a, b) => Number(b.views || 0) - Number(a.views || 0))
     .slice(0, 6);
 
   const popular = [...displayTracks]
-    .sort((a, b) =>
-      Number(b.views || 0) - Number(a.views || 0)
-    )
+    .sort((a, b) => Number(b.views || 0) - Number(a.views || 0))
     .slice(0, 6);
 
-  // Related music must only show other songs.
+  // Related music only shows different songs.
   const related = [...otherTracks]
     .sort((a, b) => {
       const aArtist =
@@ -1266,14 +578,9 @@ function renderMusicLists() {
     })
     .slice(0, 6);
 
-  const trendingContainer =
-    document.getElementById("trendingSongs");
-
-  const popularContainer =
-    document.getElementById("latestSongs");
-
-  const relatedContainer =
-    document.getElementById("relatedSongs");
+  const trendingContainer = document.getElementById("trendingSongs");
+  const popularContainer = document.getElementById("latestSongs");
+  const relatedContainer = document.getElementById("relatedSongs");
 
   trendingContainer.replaceChildren();
   popularContainer.replaceChildren();
@@ -1306,8 +613,6 @@ function renderMusicLists() {
     relatedContainer.appendChild(createRelatedCard(track))
   );
 }
-
-
 
 async function loadMusicLibrary() {
   try {
@@ -1400,10 +705,7 @@ if (menuToggle && siteNav) {
   menuToggle.addEventListener("click", () => {
     const isOpen = siteNav.classList.toggle("open");
 
-    menuToggle.setAttribute(
-      "aria-expanded",
-      String(isOpen)
-    );
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
 
     menuToggle.setAttribute(
       "aria-label",
