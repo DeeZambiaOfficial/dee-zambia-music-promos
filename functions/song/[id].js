@@ -51,7 +51,8 @@ export async function onRequestGet({ params, env, request }) {
     const artist = escapeHtml(rawArtist);
     const bio = escapeHtml(rawBio);
 
-    const origin = new URL(request.url).origin;
+    // Custom canonical domain
+    const origin = "https://deezambiamusicpromos.com";
     const pageUrl = `${origin}/song/${id}`;
     const downloadName = `${rawArtist} - ${rawTitle}`;
 
@@ -434,26 +435,29 @@ audio.addEventListener("play", async () => {
   }
 });
 
+/* ANDROID NATIVE SONG SHARING */
+
 document.getElementById("shareButton").addEventListener("click", async () => {
   const shareData = {
-    title: currentSongTitle + " - " + currentSongArtist,
-    text: "Listen to " + currentSongTitle +
-      " by " + currentSongArtist +
-      " on Dee Zambia Music Promos.",
+    title: `${currentSongTitle} - ${currentSongArtist}`,
+    text: `Listen to ${currentSongTitle} by ${currentSongArtist} on Dee Zambia Music Promos.`,
     url: pageUrl
   };
 
-  try {
-    if (navigator.share) {
+  if (navigator.share) {
+    try {
       await navigator.share(shareData);
-    } else if (navigator.clipboard) {
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        console.error("Song sharing failed:", error);
+      }
+    }
+  } else {
+    try {
       await navigator.clipboard.writeText(pageUrl);
       alert("Song link copied!");
-    } else {
-      window.prompt("Copy this song link:", pageUrl);
-    }
-  } catch (error) {
-    if (error.name !== "AbortError") {
+    } catch (error) {
+      console.error("Could not copy song link:", error);
       window.prompt("Copy this song link:", pageUrl);
     }
   }
@@ -465,7 +469,7 @@ document.getElementById("shareButton").addEventListener("click", async () => {
 
 function getTrackId(track) {
   return String(track.key || "")
-    .replace(/\\.(mp3|wav)$/i, "");
+    .replace(/\.(mp3|wav)$/i, "");
 }
 
 function createSongLink(track) {
@@ -549,8 +553,6 @@ function renderMusicLists() {
     getTrackId(track) !== songId
   );
 
-  // Trending and popular show the current song
-  // when it is the only available release.
   const displayTracks = otherTracks.length
     ? otherTracks
     : validTracks;
@@ -563,7 +565,6 @@ function renderMusicLists() {
     .sort((a, b) => Number(b.views || 0) - Number(a.views || 0))
     .slice(0, 6);
 
-  // Related music only shows different songs.
   const related = [...otherTracks]
     .sort((a, b) => {
       const aArtist =
