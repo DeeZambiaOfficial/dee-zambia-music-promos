@@ -51,7 +51,6 @@ export async function onRequestGet({ params, env, request }) {
     const artist = escapeHtml(rawArtist);
     const bio = escapeHtml(rawBio);
 
-    // Custom canonical domain
     const origin = "https://deezambiamusicpromos.com";
     const pageUrl = `${origin}/song/${id}`;
     const downloadName = `${rawArtist} - ${rawTitle}`;
@@ -68,7 +67,8 @@ export async function onRequestGet({ params, env, request }) {
       ? `${origin}/api/stream?key=${encodeURIComponent(details.coverKey)}`
       : "";
 
-    const description = rawBio ||
+    const description =
+      rawBio ||
       `Listen to ${rawTitle} by ${rawArtist} on Dee Zambia Music Promos.`;
 
     const structuredData = {
@@ -100,7 +100,7 @@ export async function onRequestGet({ params, env, request }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080808">
 
-<title>${title} - ${artist} | Dee Zambia Music Promos</title>
+<title>${artist} - ${title} | Dee Zambia Music Promos</title>
 <meta name="description" content="${escapeHtml(description)}">
 <link rel="canonical" href="${escapeHtml(pageUrl)}">
 
@@ -109,16 +109,24 @@ export async function onRequestGet({ params, env, request }) {
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="/favicon.ico">
 
+<!-- PREMIUM SONG SHARING PREVIEW -->
+
 <meta property="og:type" content="music.song">
-<meta property="og:site_name" content="Dee Zambia Music Promos">
-<meta property="og:title" content="${title} - ${artist}">
-<meta property="og:description" content="${escapeHtml(description)}">
+<meta property="og:site_name" content="deezambiamusicpromos">
+<meta property="og:title" content="${artist} - ${title} mp3">
+<meta property="og:description" content="deezambiamusicpromos | 🔗 deezambiamusicpromos.com">
 <meta property="og:url" content="${escapeHtml(pageUrl)}">
-${coverUrl ? `<meta property="og:image" content="${escapeHtml(coverUrl)}">` : ""}
+
+${coverUrl ? `
+<meta property="og:image" content="${escapeHtml(coverUrl)}">
+<meta property="og:image:secure_url" content="${escapeHtml(coverUrl)}">
+<meta property="og:image:alt" content="${artist} - ${title}">
+<meta property="og:image:type" content="image/jpeg">
+` : ""}
 
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${title} - ${artist}">
-<meta name="twitter:description" content="${escapeHtml(description)}">
+<meta name="twitter:title" content="${artist} - ${title} mp3">
+<meta name="twitter:description" content="deezambiamusicpromos | 🔗 deezambiamusicpromos.com">
 ${coverUrl ? `<meta name="twitter:image" content="${escapeHtml(coverUrl)}">` : ""}
 
 <script type="application/ld+json">${structuredDataScript}</script>
@@ -435,30 +443,55 @@ audio.addEventListener("play", async () => {
   }
 });
 
-/* ANDROID NATIVE SONG SHARING */
+/* =========================================
+   DEE ZAMBIA PREMIUM SONG SHARING
+========================================= */
 
 document.getElementById("shareButton").addEventListener("click", async () => {
+
+  const shareText =
+    currentSongArtist + "\n" +
+    currentSongTitle + " mp3-\n" +
+    "deezambiamusicpromos\n\n" +
+    "🔗 deezambiamusicpromos.com";
+
   const shareData = {
-    title: currentSongTitle + " - " + currentSongArtist,
-    text: "Listen to " + currentSongTitle + " by " + currentSongArtist + " on Dee Zambia Music Promos.",
+    title: currentSongArtist + " - " + currentSongTitle + " mp3",
+    text: shareText,
     url: pageUrl
   };
 
   if (navigator.share) {
     try {
       await navigator.share(shareData);
+
     } catch (error) {
       if (error.name !== "AbortError") {
         console.error("Song sharing failed:", error);
       }
     }
+
   } else {
     try {
-      await navigator.clipboard.writeText(pageUrl);
-      alert("Song link copied!");
+      await navigator.clipboard.writeText(
+        currentSongArtist + "\n" +
+        currentSongTitle + " mp3-\n" +
+        "deezambiamusicpromos\n\n" +
+        "🔗 " + pageUrl
+      );
+
+      alert("Song sharing details copied!");
+
     } catch (error) {
-      console.error("Could not copy song link:", error);
-      window.prompt("Copy this song link:", pageUrl);
+      console.error("Could not copy song details:", error);
+
+      window.prompt(
+        "Copy song sharing details:",
+        currentSongArtist + "\n" +
+        currentSongTitle + " mp3-\n" +
+        "deezambiamusicpromos\n\n" +
+        "🔗 " + pageUrl
+      );
     }
   }
 });
