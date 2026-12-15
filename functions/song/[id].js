@@ -449,50 +449,29 @@ audio.addEventListener("play", async () => {
 const shareButton = document.getElementById("shareButton");
 
 shareButton.addEventListener("click", async () => {
-  const lineBreak = String.fromCharCode(10);
-
   const shareText =
-    currentSongArtist + lineBreak +
-    currentSongTitle + " mp3-" + lineBreak +
-    "deezambiamusicpromos" + lineBreak + lineBreak +
-    "🔗 deezambiamusicpromos.com";
+    `${currentSongArtist}\n` +
+    `${currentSongTitle} mp3-\n` +
+    `deezambiamusicpromos\n\n` +
+    `🔗 deezambiamusicpromos.com`;
 
   const shareData = {
-    title: currentSongArtist + " - " + currentSongTitle + " mp3",
+    title: `${currentSongArtist} - ${currentSongTitle} mp3`,
     text: shareText,
     url: pageUrl
   };
 
-  // Try Android's native sharing menu first.
-  if (typeof navigator.share === "function") {
-    try {
-      await navigator.share(shareData);
-      return;
-    } catch (error) {
-      if (error.name === "AbortError") return;
-      console.error("Native sharing failed:", error);
-    }
-  }
-
-  // Fallback if native sharing is unavailable.
   try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(
-        shareText + lineBreak + pageUrl
-      );
-      alert("Song sharing link copied successfully!");
+    if (navigator.share) {
+      await navigator.share(shareData);
     } else {
-      window.prompt(
-        "Copy your song sharing details:",
-        shareText + lineBreak + pageUrl
-      );
+      alert("Your browser does not support Android sharing.");
     }
   } catch (error) {
-    console.error("Sharing fallback error:", error);
-    window.prompt(
-      "Copy your song sharing details:",
-      shareText + lineBreak + pageUrl
-    );
+    if (error.name !== "AbortError") {
+      console.error("Native sharing error:", error);
+      alert("Unable to open the sharing menu. Try using Chrome.");
+    }
   }
 });
 
