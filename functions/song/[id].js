@@ -26,7 +26,9 @@ export async function onRequestGet({ params, env, request }) {
     if (metadata) {
       try {
         details = JSON.parse(await metadata.text());
-      } catch (error) {}
+      } catch (error) {
+        console.error("Song metadata error:", error);
+      }
     }
 
     const escapeHtml = value =>
@@ -38,231 +40,777 @@ export async function onRequestGet({ params, env, request }) {
         "'": "&#39;"
       })[char]);
 
-    const title = escapeHtml(details.title || "Untitled song");
-    const artist = escapeHtml(details.artist || "Dee Zambia Music");
-    const bio = escapeHtml(details.bio || "");
+    const safeJson = value =>
+      JSON.stringify(value).replace(/</g, "\\u003c");
+
+    const rawTitle = details.title || "Untitled song";
+    const rawArtist = details.artist || "Dee Zambia Music";
+    const rawBio = details.bio || "";
+
+    const title = escapeHtml(rawTitle);
+    const artist = escapeHtml(rawArtist);
+    const bio = escapeHtml(rawBio);
 
     const origin = new URL(request.url).origin;
     const pageUrl = `${origin}/song/${id}`;
 
-    const audioUrl = `${origin}/api/stream?key=${encodeURIComponent(key)}&filename=${encodeURIComponent((details.artist || "Dee Zambia Music") + " - " + (details.title || "Untitled song"))}`;
-    const downloadName = (details.artist || "Dee Zambia Music") + " - " + (details.title || "Untitled song");
+    const downloadName = `${rawArtist} - ${rawTitle}`;
 
-const downloadUrl = `${origin}/api/stream?key=${encodeURIComponent(key)}&download=1&filename=${encodeURIComponent(downloadName)}`;
+    const audioUrl =
+      `${origin}/api/stream?key=${encodeURIComponent(key)}` +
+      `&filename=${encodeURIComponent(downloadName)}`;
+
+    const downloadUrl =
+      `${origin}/api/stream?key=${encodeURIComponent(key)}` +
+      `&download=1&filename=${encodeURIComponent(downloadName)}`;
+
     const coverUrl = details.coverKey
       ? `${origin}/api/stream?key=${encodeURIComponent(details.coverKey)}`
       : "";
 
-    const description = bio || `Listen to ${title} by ${artist} on Dee Zambia Music Promos.`;
+    const description = rawBio ||
+      `Listen to ${rawTitle} by ${rawArtist} on Dee Zambia Music Promos.`;
 
     const structuredData = {
       "@context": "https://schema.org",
       "@type": "MusicRecording",
-      "name": details.title || "Untitled song",
-      "byArtist": {
+      name: rawTitle,
+      byArtist: {
         "@type": "MusicGroup",
-        "name": details.artist || "Dee Zambia Music"
+        name: rawArtist
       },
-      "description": details.bio || "",
-      "url": pageUrl,
-      "audio": {
+      description,
+      url: pageUrl,
+      audio: {
         "@type": "AudioObject",
-        "contentUrl": audioUrl,
-        "encodingFormat": key.endsWith(".wav") ? "audio/wav" : "audio/mpeg"
+        contentUrl: audioUrl,
+        encodingFormat: key.endsWith(".wav")
+          ? "audio/wav"
+          : "audio/mpeg"
       },
-      ...(coverUrl ? { "image": coverUrl } : {})
+      ...(coverUrl ? { image: coverUrl } : {})
     };
 
-    const structuredDataScript = JSON.stringify(structuredData)
-      .replace(/</g, "\\u003c");
+    const structuredDataScript = safeJson(structuredData);
 
-    return new Response(`<!DOCTYPE html>
+    return new Response(`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=4">
+<meta name="theme-color" content="#080808">
 
 <title>${title} - ${artist} | Dee Zambia Music Promos</title>
-<meta name="description" content="${description}">
-<link rel="canonical" href="${pageUrl}">
+
+<meta name="description" content="${escapeHtml(description)}">
+<link rel="canonical" href="${escapeHtml(pageUrl)}">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+<link rel="icon" href="/favicon.ico">
 
 <meta property="og:type" content="music.song">
+<meta property="og:site_name" content="Dee Zambia Music Promos">
 <meta property="og:title" content="${title} - ${artist}">
-<meta property="og:description" content="${description}">
-<meta property="og:url" content="${pageUrl}">
-${coverUrl ? `<meta property="og:image" content="${coverUrl}">` : ""}
+<meta property="og:description" content="${escapeHtml(description)}">
+<meta property="og:url" content="${escapeHtml(pageUrl)}">
+${coverUrl ? `<meta property="og:image" content="${escapeHtml(coverUrl)}">` : ""}
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${title} - ${artist}">
+<meta name="twitter:description" content="${escapeHtml(description)}">
+${coverUrl ? `<meta name="twitter:image" content="${escapeHtml(coverUrl)}">` : ""}
 
 <script type="application/ld+json">${structuredDataScript}</script>
 
 <style>
 :root {
   --bg: #080808;
-  --panel: #141414;
+  --panel: #121212;
+  --panel-light: #191714;
   --gold: #B58A45;
   --gold-light: #C49A59;
   --text: #f5f3ef;
   --muted: #aaa49a;
-  --line: rgba(181,138,69,.25);
+  --line: rgba(181,138,69,.22);
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 85px;
+}
+
 body {
   margin: 0;
-  padding: 0;
   background: var(--bg);
   color: var(--text);
   font-family: 'DM Sans', sans-serif;
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
-.container {
-  width: min(100% - 32px, 760px);
-  margin: 45px auto;
+a {
+  color: inherit;
 }
 
-.song-card {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 28px;
-  box-shadow: 0 18px 50px rgba(0,0,0,.35);
+button,
+input {
+  font: inherit;
 }
 
-.artwork {
-  width: 100%;
-  max-width: 430px;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
+.site-banner {
+  width: min(100% - 28px, 1100px);
+  margin: 12px auto;
+}
+
+.site-banner img {
   display: block;
-  margin: 0 auto 30px;
-  border-radius: 13px;
-  border: 1px solid var(--line);
-}
-
-.song-info {
-  text-align: center;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--line);
-}
-
-.song-info h1 {
-  font-size: clamp(25px, 5vw, 36px);
-  line-height: 1.2;
-  margin: 0 0 10px;
-}
-
-.artist {
-  color: var(--gold-light);
-  font-size: 17px;
-  margin: 0;
-}
-
-.section {
-  margin-top: 25px;
-  padding: 22px;
-  background: #0d0d0d;
-  border: 1px solid var(--line);
+  width: 100%;
+  max-height: 230px;
+  object-fit: contain;
   border-radius: 12px;
 }
 
-.section h2 {
-  font-size: 17px;
-  margin: 0 0 12px;
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 15px max(20px, calc((100% - 1100px)/2));
+  background: rgba(8,8,8,.97);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--gold);
+  border-radius: 9px;
+  color: var(--gold-light);
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.brand-mark span {
+  color: white;
+}
+
+.brand-name {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: .5px;
+}
+
+.brand-name small {
+  display: block;
+  color: var(--gold-light);
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.nav a:hover {
   color: var(--gold-light);
 }
 
-.description {
+.submit-link {
+  color: var(--gold-light);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.menu-toggle {
+  display: none;
+  width: 42px;
+  height: 40px;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--gold-light);
+  cursor: pointer;
+}
+
+.menu-toggle span {
+  display: block;
+  width: 19px;
+  height: 2px;
+  background: var(--gold-light);
+  margin: 4px auto;
+}
+
+.search-area {
+  width: min(100% - 36px, 1100px);
+  margin: 25px auto;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 17px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.search-box span {
+  color: var(--gold-light);
+  font-size: 21px;
+}
+
+.search-box input {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: white;
+  font-size: 14px;
+}
+
+.search-box input::placeholder {
+  color: #817b73;
+}
+
+.container {
+  width: min(100% - 36px, 1100px);
+  margin: 35px auto 65px;
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 24px;
   color: var(--muted);
-  white-space: pre-wrap;
+  font-size: 12px;
+}
+
+.breadcrumb a {
+  color: var(--gold-light);
+  text-decoration: none;
+}
+
+.breadcrumb span {
+  color: #625d55;
+}
+
+.article-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 35px;
+  align-items: start;
+}
+
+.main-article {
+  min-width: 0;
+}
+
+.article-category {
+  display: inline-block;
+  color: var(--gold-light);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.article-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(29px, 5vw, 43px);
+  line-height: 1.18;
+  letter-spacing: -.8px;
+  overflow-wrap: anywhere;
+  margin: 0 0 12px;
+}
+
+.article-artist {
   margin: 0;
+  color: var(--gold-light);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 13px;
+}
+
+.article-meta span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.gold-line {
+  width: 55px;
+  height: 2px;
+  background: var(--gold);
+  margin: 24px 0;
+}
+
+.artwork-wrap {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto 26px;
+  padding: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.artwork {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 9px;
+  background: var(--panel-light);
+}
+
+.artwork-placeholder {
+  width: 100%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: var(--panel-light);
+  color: var(--gold-light);
+  font-size: 70px;
+  border-radius: 9px;
+}
+
+.player-section {
+  padding: 23px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-top: 24px;
+}
+
+.section-label {
+  color: var(--gold-light);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 16px;
 }
 
 audio {
+  display: block;
   width: 100%;
-  margin-top: 8px;
+  height: 48px;
 }
 
 .actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin-top: 25px;
+  gap: 13px;
+  margin-top: 19px;
 }
 
 .action-btn {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 52px;
-  padding: 12px;
-  border-radius: 9px;
-  font-size: 15px;
-  font-weight: 700;
+  gap: 9px;
+  min-height: 54px;
+  padding: 13px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 800;
   text-decoration: none;
   cursor: pointer;
-  transition: .25s;
+  transition: background .2s, color .2s, border-color .2s;
 }
 
 .download-btn {
+  color: #090909;
   background: var(--gold);
-  color: #080808;
   border: 1px solid var(--gold);
+}
+
+.download-btn:hover {
+  background: var(--gold-light);
 }
 
 .share-btn {
-  background: transparent;
   color: var(--gold-light);
+  background: transparent;
   border: 1px solid var(--gold);
 }
 
-.action-btn:hover {
-  transform: translateY(-2px);
-  background: var(--gold-light);
+.share-btn:hover {
   color: #080808;
+  background: var(--gold-light);
 }
 
-.back-link {
-  display: block;
-  text-align: center;
-  color: var(--muted);
+.description-section {
   margin-top: 28px;
+  padding: 24px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.description-section h2 {
+  margin: 0 0 13px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 19px;
+}
+
+.description-section p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.sidebar {
+  position: sticky;
+  top: 95px;
+  min-width: 0;
+}
+
+.sidebar-section {
+  padding: 20px;
+  margin-bottom: 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.sidebar-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+
+.sidebar-heading h2 {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 16px;
+}
+
+.sidebar-heading span {
+  color: var(--gold-light);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.song-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mini-song {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
   text-decoration: none;
 }
 
-.back-link:hover {
+.mini-cover {
+  width: 65px;
+  height: 65px;
+  flex: 0 0 65px;
+  object-fit: cover;
+  border-radius: 7px;
+  background: var(--panel-light);
+}
+
+.mini-placeholder {
+  display: grid;
+  place-items: center;
+  color: var(--gold-light);
+  font-size: 24px;
+}
+
+.mini-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.mini-info h3 {
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 0 0 5px;
+  overflow-wrap: anywhere;
+}
+
+.mini-info p {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 0;
+}
+
+.mini-song:hover h3 {
   color: var(--gold-light);
 }
 
-footer {
-  text-align: center;
-  padding: 25px 15px;
-  color: var(--muted);
-  font-size: 13px;
+.article-bottom {
+  margin-top: 40px;
+  padding-top: 30px;
   border-top: 1px solid var(--line);
 }
 
-@media (max-width: 520px) {
+.article-bottom h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 23px;
+  margin: 0 0 20px;
+}
+
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.related-card {
+  display: block;
+  min-width: 0;
+  padding: 11px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  text-decoration: none;
+  transition: border-color .2s;
+}
+
+.related-card:hover {
+  border-color: var(--gold);
+}
+
+.related-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 7px;
+  background: var(--panel-light);
+  margin-bottom: 11px;
+}
+
+.related-card h3 {
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 0 0 5px;
+  overflow-wrap: anywhere;
+}
+
+.related-card p {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 0;
+}
+
+.search-results {
+  display: none;
+  margin-top: 12px;
+  padding: 15px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.search-results.active {
+  display: block;
+}
+
+.search-results a {
+  display: block;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.search-results a:last-child {
+  border-bottom: 0;
+}
+
+.search-results a:hover {
+  color: var(--gold-light);
+}
+
+.empty-message {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+footer {
+  padding: 35px 20px;
+  text-align: center;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.footer-brand {
+  justify-content: center;
+  margin-bottom: 15px;
+}
+
+.footer-note {
+  margin: 8px 0;
+}
+
+footer a {
+  color: var(--gold-light);
+  text-decoration: none;
+}
+
+@media(max-width: 850px) {
+  .article-layout {
+    grid-template-columns: minmax(0, 1fr) 270px;
+    gap: 20px;
+  }
+
+  .nav {
+    gap: 12px;
+  }
+
+  .nav a {
+    font-size: 11px;
+  }
+}
+
+@media(max-width: 680px) {
+  .topbar {
+    padding: 11px 17px;
+  }
+
+  .menu-toggle {
+    display: block;
+  }
+
+  .nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px 18px;
+    background: #101010;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .nav.open {
+    display: flex;
+  }
+
+  .nav a {
+    padding: 13px 5px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+
+  .submit-link {
+    display: none;
+  }
+
+  .article-layout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .main-article,
+  .sidebar {
+    width: 100%;
+  }
+
+  .sidebar {
+    position: static;
+    margin-top: 25px;
+  }
+
   .container {
-    margin: 25px auto;
+    margin-top: 22px;
   }
 
-  .song-card {
-    padding: 17px;
+  .article-title {
+    font-size: clamp(27px, 8vw, 36px);
   }
 
-  .section {
-    padding: 17px;
+  .artwork-wrap {
+    max-width: 440px;
   }
 
+  .related-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .player-section,
+  .description-section {
+    padding: 18px;
+  }
+}
+
+@media(max-width: 380px) {
   .actions {
     grid-template-columns: 1fr;
+  }
+
+  .related-grid {
+    gap: 10px;
+  }
+
+  .mini-cover {
+    width: 55px;
+    height: 55px;
+    flex-basis: 55px;
   }
 }
 </style>
@@ -270,95 +818,185 @@ footer {
 
 <body>
 
-<div style="width:100%;max-width:1100px;margin:20px auto;padding:0 12px;box-sizing:border-box;text-align:center;">
+<div class="site-banner">
   <a href="/" aria-label="Dee Zambia Music Promos home">
-    <img
-      src="/dee-zambia-banner.png"
-      alt="Dee Zambia Music Promos"
-      style="display:block;width:100%;height:auto;max-height:420px;object-fit:contain;border-radius:14px;"
-    >
+    <img src="/dee-zambia-banner.png"
+      alt="Dee Zambia Music Promos">
   </a>
 </div>
 
 <header class="topbar">
-  <a class="brand" href="/" aria-label="Dee Zambia Music Promos home">
+  <a class="brand" href="/">
     <span class="brand-mark">DZ<span>♪</span></span>
-    <span class="brand-name">DEE ZAMBIA <small>MUSIC PROMOS</small></span>
+    <span class="brand-name">
+      DEE ZAMBIA
+      <small>MUSIC PROMOS</small>
+    </span>
   </a>
 
   <button class="menu-toggle" type="button"
     aria-label="Open navigation menu"
     aria-expanded="false"
     aria-controls="siteNav">
-    <span></span>
-    <span></span>
-    <span></span>
+    <span></span><span></span><span></span>
   </button>
 
   <nav class="nav" id="siteNav">
-    <a href="/#home">Home</a>
+    <a href="/">Home</a>
     <a href="/#discover">Discover</a>
     <a href="/#about">About</a>
     <a href="/#trending">Trending</a>
-    <a href="/#latest">Latest music</a>
+    <a href="/#latest">Latest Music</a>
   </nav>
 
-  <a class="submit-link" href="/#contact">Submit music <span>↗</span></a>
+  <a class="submit-link" href="/#contact">
+    Submit music ↗
+  </a>
 </header>
 
+<div class="search-area">
+  <label class="search-box">
+    <span>⌕</span>
+    <input id="musicSearch" type="search"
+      placeholder="Search songs or artists..."
+      aria-label="Search songs or artists">
+  </label>
+  <div class="search-results" id="searchResults"></div>
+</div>
+
 <main class="container">
-  <article class="song-card">
 
-    ${coverUrl ? `<img class="artwork" src="${coverUrl}" alt="${title} cover artwork">` : ""}
+  <div class="breadcrumb">
+    <a href="/">Home</a>
+    <span>/</span>
+    <a href="/#latest">Latest Music</a>
+    <span>/</span>
+    <span>${title}</span>
+  </div>
 
-    <section class="song-info">
-      <h1>${title}</h1>
-      <p class="artist">${artist}</p>
-      <p id="viewCount" style="color:#C49A59;font-size:14px;margin-top:8px;">
-  Loading views...
-</p>
-    </section>
+  <div class="article-layout">
 
-    <section class="section">
-      <h2>About This Song</h2>
-      <p class="description">${bio || "Enjoy this release on Dee Zambia Music Promos."}</p>
-    </section>
+    <article class="main-article">
 
-    <section class="section">
-      <h2>Listen to the Song</h2>
-      <audio id="songAudio" controls preload="none" src="${audioUrl}"></audio>
-    </section>
+      <span class="article-category">
+        MUSIC RELEASE / DEE ZAMBIA MUSIC PROMOS
+      </span>
 
-    <div class="actions">
-      <a class="action-btn download-btn" href="${downloadUrl}">
-        Download Song
-      </a>
+      <h1 class="article-title">${title}</h1>
 
-      <button class="action-btn share-btn" id="shareButton" type="button">
-        Share Song
-      </button>
-    </div>
+      <p class="article-artist">${artist}</p>
 
+      <div class="article-meta">
+        <span>♫ Music release</span>
+        <span>◉ <span id="viewCount">Loading views...</span></span>
+        <span>MP3 / Audio</span>
+      </div>
 
-  </article>
+      <div class="gold-line"></div>
+
+      <div class="artwork-wrap">
+        ${coverUrl
+          ? `<img class="artwork"
+              src="${escapeHtml(coverUrl)}"
+              alt="${title} cover artwork">`
+          : `<div class="artwork-placeholder">♫</div>`
+        }
+      </div>
+
+      <section class="player-section">
+        <h2 class="section-label">Listen to the Song</h2>
+
+        <audio id="songAudio" controls preload="none"
+          src="${escapeHtml(audioUrl)}">
+          Your browser does not support audio playback.
+        </audio>
+
+        <div class="actions">
+          <a class="action-btn download-btn"
+            href="${escapeHtml(downloadUrl)}">
+            ↓ Download Song
+          </a>
+
+          <button class="action-btn share-btn"
+            id="shareButton" type="button">
+            ↗ Share Song
+          </button>
+        </div>
+      </section>
+
+      <section class="description-section">
+        <h2>About This Song</h2>
+        <p>${bio || "Enjoy this release on Dee Zambia Music Promos. Discover more music, explore new artists and keep up with the latest releases."}</p>
+      </section>
+
+      <section class="article-bottom">
+        <h2>Related Music</h2>
+        <div class="related-grid" id="relatedSongs">
+          <p class="empty-message">Discovering related releases...</p>
+        </div>
+      </section>
+
+    </article>
+
+    <aside class="sidebar">
+
+      <section class="sidebar-section">
+        <div class="sidebar-heading">
+          <h2>Trending Music</h2>
+          <span>POPULAR</span>
+        </div>
+
+        <div class="song-list" id="trendingSongs">
+          <p class="empty-message">Loading trending music...</p>
+        </div>
+      </section>
+
+      <section class="sidebar-section">
+        <div class="sidebar-heading">
+          <h2>Latest Releases</h2>
+          <span>NEW MUSIC</span>
+        </div>
+
+        <div class="song-list" id="latestSongs">
+          <p class="empty-message">Loading latest releases...</p>
+        </div>
+      </section>
+
+    </aside>
+
+  </div>
 </main>
 
 <footer>
-  © ${new Date().getFullYear()} Dee Zambia Music Promos. All rights reserved.
+  <a class="brand footer-brand" href="/">
+    <span class="brand-mark">DZ<span>♪</span></span>
+    <span class="brand-name">
+      DEE ZAMBIA
+      <small>MUSIC PROMOS</small>
+    </span>
+  </a>
+
+  <p>Promoting the sound. Celebrating the culture.</p>
+
+  <p class="footer-note">
+    Discover music, support artists and share new sounds.
+  </p>
+
+  <p>© ${new Date().getFullYear()} Dee Zambia Music Promos. All rights reserved.</p>
 </footer>
 
 <script>
+const songId = ${safeJson(id)};
+const currentSongTitle = ${safeJson(rawTitle)};
+const currentSongArtist = ${safeJson(rawArtist)};
+const pageUrl = ${safeJson(pageUrl)};
 
+const audio = document.getElementById("songAudio");
+const viewDisplay = document.getElementById("viewCount");
 
-
-const songId = ${JSON.stringify(id)};
-const viewCountDisplay = document.getElementById("viewCount");
-
-
-const songAudio = document.getElementById("songAudio");
 let viewRequestSent = false;
+let allTracks = [];
 
-// Load the existing play count without increasing it.
 async function loadSongViews() {
   try {
     const response = await fetch(
@@ -372,20 +1010,21 @@ async function loadSongViews() {
     if (!response.ok) throw new Error("Could not load views.");
 
     const data = await response.json();
+    const views = Number(data.views || 0);
 
-    viewCountDisplay.textContent =
-      data.views + (data.views === 1 ? " view" : " views");
+    viewDisplay.textContent =
+      views.toLocaleString() +
+      (views === 1 ? " view" : " views");
 
   } catch (error) {
     console.error("View count error:", error);
-    viewCountDisplay.textContent = "Views unavailable";
+    viewDisplay.textContent = "Views unavailable";
   }
 }
 
 loadSongViews();
 
-// Record a play when playback starts.
-songAudio.addEventListener("play", async () => {
+audio.addEventListener("play", async () => {
   if (viewRequestSent) return;
 
   viewRequestSent = true;
@@ -399,59 +1038,308 @@ songAudio.addEventListener("play", async () => {
       }
     );
 
-    if (!response.ok) {
-      throw new Error("Could not record view.");
-    }
+    if (!response.ok) throw new Error("Could not record play.");
 
     const data = await response.json();
+    const views = Number(data.views || 0);
 
-    viewCountDisplay.textContent =
-      data.views + (data.views === 1 ? " view" : " views");
+    viewDisplay.textContent =
+      views.toLocaleString() +
+      (views === 1 ? " view" : " views");
 
   } catch (error) {
-    console.error("View count error:", error);
+    console.error("Play count error:", error);
     viewRequestSent = false;
   }
 });
 
+document.getElementById("shareButton")
+  .addEventListener("click", async () => {
 
+    const shareData = {
+      title: currentSongTitle + " - " + currentSongArtist,
+      text: "Listen to " + currentSongTitle +
+        " by " + currentSongArtist +
+        " on Dee Zambia Music Promos.",
+      url: pageUrl
+    };
 
-document.getElementById("shareButton").addEventListener("click", async () => {
-  const shareData = {
-    title: ${JSON.stringify(details.title || "Untitled song")},
-    text: "Listen to ${artist} on Dee Zambia Music Promos.",
-    url: ${JSON.stringify(pageUrl)}
-  };
-
-  try {
-    if (navigator.share) {
-      await navigator.share(shareData);
-    } else if (navigator.clipboard) {
-      await navigator.clipboard.writeText(shareData.url);
-      alert("Song link copied!");
-    } else {
-      window.prompt("Copy this song link:", shareData.url);
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(pageUrl);
+        alert("Song link copied!");
+      } else {
+        window.prompt("Copy this song link:", pageUrl);
+      }
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        window.prompt("Copy this song link:", pageUrl);
+      }
     }
-  } catch (error) {
-    if (error.name !== "AbortError") {
-      window.prompt("Copy this song link:", shareData.url);
-    }
+  });
+
+/* =========================================
+   RELATED AND TRENDING MUSIC
+========================================= */
+
+function getTrackId(track) {
+  return String(track.key || "")
+    .replace(/\\.(mp3|wav)$/i, "");
+}
+
+function createSongLink(track) {
+  const id = getTrackId(track);
+
+  if (!/^[a-f0-9-]+$/i.test(id)) return "#";
+
+  return "/song/" + encodeURIComponent(id);
+}
+
+function createMiniSong(track) {
+  const link = document.createElement("a");
+  link.className = "mini-song";
+  link.href = createSongLink(track);
+
+  if (track.cover) {
+    const cover = document.createElement("img");
+    cover.className = "mini-cover";
+    cover.src = track.cover;
+    cover.alt = (track.title || "Song") + " artwork";
+    cover.loading = "lazy";
+    link.appendChild(cover);
+  } else {
+    const placeholder = document.createElement("div");
+    placeholder.className = "mini-cover mini-placeholder";
+    placeholder.textContent = "♫";
+    link.appendChild(placeholder);
   }
+
+  const info = document.createElement("div");
+  info.className = "mini-info";
+
+  const title = document.createElement("h3");
+  title.textContent = track.title || "Untitled song";
+
+  const artist = document.createElement("p");
+  artist.textContent = track.artist || "Unknown artist";
+
+  info.append(title, artist);
+  link.appendChild(info);
+
+  return link;
+}
+
+function createRelatedCard(track) {
+  const link = document.createElement("a");
+  link.className = "related-card";
+  link.href = createSongLink(track);
+
+  if (track.cover) {
+    const cover = document.createElement("img");
+    cover.className = "related-cover";
+    cover.src = track.cover;
+    cover.alt = (track.title || "Song") + " cover artwork";
+    cover.loading = "lazy";
+    link.appendChild(cover);
+  } else {
+    const placeholder = document.createElement("div");
+    placeholder.className = "related-cover artwork-placeholder";
+    placeholder.textContent = "♫";
+    link.appendChild(placeholder);
+  }
+
+  const title = document.createElement("h3");
+  title.textContent = track.title || "Untitled song";
+
+  const artist = document.createElement("p");
+  artist.textContent = track.artist || "Unknown artist";
+
+  link.append(title, artist);
+
+  return link;
+}
+
+function renderMusicLists() {
+  const currentId = songId;
+
+  const otherTracks = allTracks.filter(track =>
+    getTrackId(track) !== currentId &&
+    /^[a-f0-9-]+$/i.test(getTrackId(track))
+  );
+
+  const trending = [...otherTracks]
+    .sort((a, b) =>
+      Number(b.views || 0) - Number(a.views || 0)
+    )
+    .slice(0, 6);
+
+  const latest = [...otherTracks].slice(0, 6);
+
+  const related = [...otherTracks]
+    .sort((a, b) => {
+      const aArtist =
+        String(a.artist || "").toLowerCase() ===
+        currentSongArtist.toLowerCase() ? 1 : 0;
+
+      const bArtist =
+        String(b.artist || "").toLowerCase() ===
+        currentSongArtist.toLowerCase() ? 1 : 0;
+
+      return bArtist - aArtist;
+    })
+    .slice(0, 6);
+
+  const trendingContainer =
+    document.getElementById("trendingSongs");
+
+  const latestContainer =
+    document.getElementById("latestSongs");
+
+  const relatedContainer =
+    document.getElementById("relatedSongs");
+
+  trendingContainer.replaceChildren();
+  latestContainer.replaceChildren();
+  relatedContainer.replaceChildren();
+
+  if (!otherTracks.length) {
+    trendingContainer.textContent = "More music coming soon.";
+    latestContainer.textContent = "More releases coming soon.";
+    relatedContainer.textContent = "More related music coming soon.";
+    return;
+  }
+
+  trending.forEach(track =>
+    trendingContainer.appendChild(createMiniSong(track))
+  );
+
+  latest.forEach(track =>
+    latestContainer.appendChild(createMiniSong(track))
+  );
+
+  related.forEach(track =>
+    relatedContainer.appendChild(createRelatedCard(track))
+  );
+}
+
+async function loadMusicLibrary() {
+  try {
+    const response = await fetch("/api/music", {
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("Could not load music library.");
+    }
+
+    const data = await response.json();
+
+    allTracks = Array.isArray(data.tracks)
+      ? data.tracks
+      : [];
+
+    renderMusicLists();
+
+  } catch (error) {
+    console.error("Related music error:", error);
+
+    document.getElementById("trendingSongs").textContent =
+      "Trending music temporarily unavailable.";
+
+    document.getElementById("latestSongs").textContent =
+      "Latest music temporarily unavailable.";
+
+    document.getElementById("relatedSongs").textContent =
+      "Related music temporarily unavailable.";
+  }
+}
+
+loadMusicLibrary();
+
+/* =========================================
+   SEARCH ALL MUSIC
+========================================= */
+
+const searchInput = document.getElementById("musicSearch");
+const searchResults = document.getElementById("searchResults");
+
+searchInput.addEventListener("input", () => {
+  const query = searchInput.value.trim().toLowerCase();
+
+  searchResults.replaceChildren();
+
+  if (!query) {
+    searchResults.classList.remove("active");
+    return;
+  }
+
+  const matches = allTracks.filter(track => {
+    const title = String(track.title || "").toLowerCase();
+    const artist = String(track.artist || "").toLowerCase();
+
+    return title.includes(query) || artist.includes(query);
+  }).slice(0, 10);
+
+  searchResults.classList.add("active");
+
+  if (!matches.length) {
+    const message = document.createElement("p");
+    message.className = "empty-message";
+    message.textContent = "No matching songs found.";
+    searchResults.appendChild(message);
+    return;
+  }
+
+  matches.forEach(track => {
+    const link = document.createElement("a");
+    link.href = createSongLink(track);
+    link.textContent =
+      (track.title || "Untitled song") +
+      " — " +
+      (track.artist || "Unknown artist");
+
+    searchResults.appendChild(link);
+  });
 });
+
+/* =========================================
+   MOBILE NAVIGATION
+========================================= */
+
 const menuToggle = document.querySelector(".menu-toggle");
 const siteNav = document.getElementById("siteNav");
 
 if (menuToggle && siteNav) {
   menuToggle.addEventListener("click", () => {
     const isOpen = siteNav.classList.toggle("open");
-    menuToggle.setAttribute("aria-expanded", String(isOpen));
+
+    menuToggle.setAttribute(
+      "aria-expanded",
+      String(isOpen)
+    );
+
+    menuToggle.setAttribute(
+      "aria-label",
+      isOpen ? "Close navigation menu" : "Open navigation menu"
+    );
   });
 
   siteNav.querySelectorAll("a").forEach(link => {
     link.addEventListener("click", () => {
       siteNav.classList.remove("open");
       menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute("aria-label", "Open navigation menu");
     });
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      siteNav.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute("aria-label", "Open navigation menu");
+    }
   });
 }
 </script>
@@ -465,6 +1353,9 @@ if (menuToggle && siteNav) {
     });
 
   } catch (error) {
-    return new Response("Unable to load song.", { status: 500 });
+    console.error("Song page error:", error);
+    return new Response("Unable to load song.", {
+      status: 500
+    });
   }
 }
