@@ -1162,8 +1162,6 @@ function createRelatedCard(track) {
 }
 
 function renderMusicLists() {
-
-function renderMusicLists() {
   const validTracks = allTracks.filter(track =>
     /^[a-f0-9-]+$/i.test(getTrackId(track))
   );
@@ -1172,35 +1170,36 @@ function renderMusicLists() {
     getTrackId(track) !== songId
   );
 
-  // If only one song exists, display it instead of empty sections.
+  // Show the available song even when it is the only song.
   const displayTracks = otherTracks.length
     ? otherTracks
     : validTracks;
 
-  // Trending: highest play counts first.
   const trending = [...displayTracks]
     .sort((a, b) =>
       Number(b.views || 0) - Number(a.views || 0)
     )
     .slice(0, 6);
 
-  // Popular: highest play counts first.
   const popular = [...displayTracks]
     .sort((a, b) =>
       Number(b.views || 0) - Number(a.views || 0)
     )
     .slice(0, 6);
 
-  // Related: prioritize songs by the same artist.
-  const related = [...otherTracks]
+  const relatedSource = otherTracks.length
+    ? otherTracks
+    : validTracks;
+
+  const related = [...relatedSource]
     .sort((a, b) => {
       const aArtist =
         String(a.artist || "").toLowerCase() ===
-        currentSongArtist.toLowerCase() ? 1 : 0;
+        String(currentSongArtist || "").toLowerCase() ? 1 : 0;
 
       const bArtist =
         String(b.artist || "").toLowerCase() ===
-        currentSongArtist.toLowerCase() ? 1 : 0;
+        String(currentSongArtist || "").toLowerCase() ? 1 : 0;
 
       return bArtist - aArtist;
     })
@@ -1234,13 +1233,9 @@ function renderMusicLists() {
     popularContainer.appendChild(createMiniSong(track))
   );
 
-  if (!related.length) {
-    relatedContainer.textContent = "More music coming soon.";
-  } else {
-    related.forEach(track =>
-      relatedContainer.appendChild(createRelatedCard(track))
-    );
-  }
+  related.forEach(track =>
+    relatedContainer.appendChild(createRelatedCard(track))
+  );
 }
 
 
