@@ -89,6 +89,15 @@ export async function onRequestGet({ env }) {
           typeof details.bio === "string"
             ? details.bio.slice(0, 1000)
             : "";
+        const tags = Array.isArray(details.tags)
+  ? [...new Set(
+      details.tags
+        .filter(tag => typeof tag === "string")
+        .map(tag => tag.trim())
+        .filter(tag => tag.length > 0 && tag.length <= 40)
+        .map(tag => tag.slice(0, 40))
+    )].slice(0, 30)
+  : [];
 
         // Only expose cover images belonging to this song.
         const escapedKey = object.key.replace(
@@ -116,11 +125,13 @@ export async function onRequestGet({ env }) {
 
         return {
           key: object.key,
-          title,
-          artist,
-          views,
-          bio,
-          cover,
+title,
+artist,
+views,
+bio,
+tags,
+cover,
+
           uploadedAt: Number.isFinite(uploadedAt)
             ? uploadedAt
             : 0,
