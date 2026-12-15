@@ -448,58 +448,56 @@ audio.addEventListener("play", async () => {
 
 const shareButton = document.getElementById("shareButton");
 
-shareButton.addEventListener("click", async () => {
+const shareButton = document.getElementById("shareButton");
 
+shareButton.addEventListener("click", async () => {
   const lineBreak = String.fromCharCode(10);
 
   const shareText =
     currentSongArtist + lineBreak +
-    currentSongTitle + " mp3" + lineBreak +
-    "Dee Zambia Music Promos";
+    currentSongTitle + " mp3-" + lineBreak +
+    "deezambiamusicpromos" + lineBreak + lineBreak +
+    "🔗 deezambiamusicpromos.com";
 
   const shareData = {
-    title: currentSongArtist + " - " + currentSongTitle,
+    title: currentSongArtist + " - " + currentSongTitle + " mp3",
     text: shareText,
     url: pageUrl
   };
 
-  // Native Android / Chrome sharing is required.
-  if (!navigator.share) {
-    alert(
-      "Native sharing is not supported in this browser. " +
-      "Please open Dee Zambia Music Promos directly in Google Chrome on Android."
-    );
-    return;
-  }
-
-  // Check whether this browser accepts the sharing data.
-  if (
-    navigator.canShare &&
-    !navigator.canShare(shareData)
-  ) {
-    alert("This browser cannot share this song using the native sharing menu.");
-    return;
-  }
-
-  try {
-    // This opens the Android system sharing menu.
-    await navigator.share(shareData);
-
-  } catch (error) {
-
-    // User closing the Android sharing menu is not an error.
-    if (error.name === "AbortError") {
+  // Try Android's native sharing menu first.
+  if (typeof navigator.share === "function") {
+    try {
+      await navigator.share(shareData);
       return;
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      console.error("Native sharing failed:", error);
     }
+  }
 
-    console.error("Android native sharing error:", error);
-
-    alert(
-      "Android sharing could not be opened. " +
-      "Please try again using Google Chrome."
+  // Fallback if native sharing is unavailable.
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(
+        shareText + lineBreak + pageUrl
+      );
+      alert("Song sharing link copied successfully!");
+    } else {
+      window.prompt(
+        "Copy your song sharing details:",
+        shareText + lineBreak + pageUrl
+      );
+    }
+  } catch (error) {
+    console.error("Sharing fallback error:", error);
+    window.prompt(
+      "Copy your song sharing details:",
+      shareText + lineBreak + pageUrl
     );
   }
 });
+
 
 
 /* =========================================
