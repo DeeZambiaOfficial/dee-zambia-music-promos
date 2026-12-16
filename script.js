@@ -1,15 +1,26 @@
 
+/* =========================================
+   DEE ZAMBIA MUSIC PROMOS
+   MUSIC LIBRARY & DISCOVERY SYSTEM
+========================================= */
+
 const year = document.getElementById("year");
 if (year) year.textContent = new Date().getFullYear();
 
 const trackList = document.getElementById("trackList");
 const popularTrackList = document.getElementById("popularTracks");
+const freshListTracks = document.getElementById("freshListTracks");
+const trendingTracks = document.getElementById("trendingTracks");
 const searchInput = document.getElementById("searchInput");
 
 let tracks = [];
 let featuredKey = "";
 
 const isGospelPage = document.body.dataset.page === "gospel";
+
+/* =========================================
+   HELPERS
+========================================= */
 
 function isGospelTrack(track) {
   const tags = Array.isArray(track.tags) ? track.tags : [];
@@ -20,12 +31,10 @@ function isGospelTrack(track) {
 }
 
 function getVisibleTracks() {
-  return isGospelPage ? tracks.filter(isGospelTrack) : tracks;
+  return isGospelPage
+    ? tracks.filter(isGospelTrack)
+    : tracks;
 }
-
-/* =========================================
-   SONG PAGE HELPERS
-========================================= */
 
 function getSongId(track) {
   return String(track?.key || "").replace(/\.(mp3|wav)$/i, "");
@@ -35,17 +44,41 @@ function getSongPageUrl(track) {
   return `/song/${encodeURIComponent(getSongId(track))}`;
 }
 
-function openSongPage(track) {
-  if (!track || !track.key) {
-    console.error("Song details are incomplete:", track);
-    return;
+function createElement(tag, className, textContent) {
+  const element = document.createElement(tag);
+
+  if (className) element.className = className;
+  if (textContent !== undefined) {
+    element.textContent = textContent;
   }
 
-  window.location.href = getSongPageUrl(track);
+  return element;
+}
+
+function getPlayCount(track) {
+  const views = Number(track.views || 0);
+  return Number.isFinite(views) && views > 0 ? views : 0;
+}
+
+function getNewestTracks(items) {
+  return [...items]
+    .sort((a, b) =>
+      Number(b.uploadedAt || 0) - Number(a.uploadedAt || 0)
+    )
+    .slice(0, 10);
+}
+
+function getTrendingTracks(items) {
+  return [...items]
+    .filter(track => getPlayCount(track) > 0)
+    .sort((a, b) =>
+      getPlayCount(b) - getPlayCount(a)
+    )
+    .slice(0, 10);
 }
 
 /* =========================================
-   LATEST MUSIC DISPLAY
+   LATEST MUSIC
 ========================================= */
 
 function displayTracks(items) {
@@ -63,10 +96,9 @@ function displayTracks(items) {
   }
 
   items.forEach(track => {
-    const card = document.createElement("a");
-
-    card.className = "track-card";
+    const card = createElement("a", "track-card");
     card.href = getSongPageUrl(track);
+
     card.style.cssText = `
       display:flex;
       flex-direction:row;
@@ -81,21 +113,25 @@ function displayTracks(items) {
       cursor:pointer;
     `;
 
-    const cover = document.createElement("img");
-    cover.src = track.cover || "";
-    cover.alt = `${track.title || "Song"} cover artwork`;
-    cover.className = "track-cover";
-    cover.loading = "lazy";
-    cover.style.cssText = `
-      width:82px;
-      height:82px;
-      min-width:82px;
-      flex:0 0 82px;
-      object-fit:cover;
-      border-radius:10px;
-    `;
+    if (track.cover) {
+      const cover = createElement("img", "track-cover");
+      cover.src = track.cover;
+      cover.alt = `${track.title || "Song"} cover artwork`;
+      cover.loading = "lazy";
 
-    const info = document.createElement("div");
+      cover.style.cssText = `
+        width:82px;
+        height:82px;
+        min-width:82px;
+        flex:0 0 82px;
+        object-fit:cover;
+        border-radius:10px;
+      `;
+
+      card.appendChild(cover);
+    }
+
+    const info = createElement("div");
     info.style.cssText = `
       flex:1 1 auto;
       min-width:0;
@@ -107,51 +143,53 @@ function displayTracks(items) {
       overflow:hidden;
     `;
 
-    const title = document.createElement("h3");
-    title.textContent = track.title || "Untitled song";
+    const title = createElement(
+      "h3",
+      "",
+      track.title || "Untitled song"
+    );
+
     title.style.cssText = `
       margin:0 0 7px;
       font-size:16px;
       color:#f5f3ef;
-      white-space:normal;
-      word-break:normal;
       overflow-wrap:break-word;
       line-height:1.4;
     `;
 
-    const artist = document.createElement("p");
-    artist.textContent = track.artist || "Unknown artist";
+    const artist = createElement(
+      "p",
+      "",
+      track.artist || "Unknown artist"
+    );
+
     artist.style.cssText = `
       margin:0;
       font-size:13px;
       color:#aaa49a;
-      white-space:normal;
       overflow-wrap:break-word;
-      line-height:1.5;
     `;
 
-    const views = document.createElement("p");
-    views.textContent =
-      `${Number(track.views || 0).toLocaleString()} views`;
+    const views = createElement(
+      "p",
+      "",
+      `${getPlayCount(track).toLocaleString()} views`
+    );
+
     views.style.cssText = `
       margin:5px 0 0;
       font-size:12px;
       color:#C49A59;
     `;
 
-    const arrow = document.createElement("span");
-    arrow.textContent = "›";
+    info.append(title, artist, views);
+
+    const arrow = createElement("span", "", "›");
     arrow.style.cssText = `
       font-size:28px;
       color:#C49A59;
       padding:0 5px;
     `;
-
-    info.append(title, artist, views);
-
-    if (track.cover) {
-      card.appendChild(cover);
-    }
 
     card.append(info, arrow);
     trackList.appendChild(card);
@@ -159,7 +197,132 @@ function displayTracks(items) {
 }
 
 /* =========================================
-   TOP 10 POPULAR SONGS
+   SHARED DISCOVERY TRACK CARD
+========================================= */
+
+function createDiscoveryCard(track, index, showViews) {
+  const card = createElement("a", "fresh-track");
+  card.href = getSongPageUrl(track);
+
+  const rank = createElement(
+    "span",
+    "popular-rank",
+    String(index + 1).padStart(2, "0")
+  );
+
+  if (track.cover) {
+    const cover = createElement("img", "fresh-track-cover");
+    cover.src = track.cover;
+    cover.alt = `${track.title || "Song"} cover artwork`;
+    cover.loading = "lazy";
+    card.append(rank, cover);
+  } else {
+    const cover = createElement(
+      "div",
+      "fresh-track-cover",
+      "♫"
+    );
+
+    cover.style.cssText = `
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#C49A59;
+      font-size:24px;
+    `;
+
+    card.append(rank, cover);
+  }
+
+  const info = createElement("div", "fresh-track-info");
+
+  info.append(
+    createElement("h4", "", track.title || "Untitled song"),
+    createElement("p", "", track.artist || "Unknown artist")
+  );
+
+  if (showViews) {
+    info.append(
+      createElement(
+        "p",
+        "fresh-track-meta",
+        `${getPlayCount(track).toLocaleString()} plays`
+      )
+    );
+  } else {
+    const date = track.uploadedAt
+      ? new Date(Number(track.uploadedAt)).toLocaleDateString()
+      : "Recently uploaded";
+
+    info.append(
+      createElement("p", "fresh-track-meta", date)
+    );
+  }
+
+  const arrow = createElement("span", "fresh-track-arrow", "›");
+
+  card.append(info, arrow);
+
+  return card;
+}
+
+/* =========================================
+   ZAMBIA FRESH LIST
+   10 NEWEST RELEASES
+========================================= */
+
+function displayFreshList(items) {
+  if (!freshListTracks) return;
+
+  freshListTracks.innerHTML = "";
+
+  const freshSongs = getNewestTracks(items);
+
+  if (!freshSongs.length) {
+    freshListTracks.innerHTML = `
+      <div class="fresh-empty">
+        No new releases available yet.
+      </div>`;
+    return;
+  }
+
+  freshSongs.forEach((track, index) => {
+    freshListTracks.appendChild(
+      createDiscoveryCard(track, index, false)
+    );
+  });
+}
+
+/* =========================================
+   TRENDING NOW
+   10 MOST PLAYED SONGS
+========================================= */
+
+function displayTrendingTracks(items) {
+  if (!trendingTracks) return;
+
+  trendingTracks.innerHTML = "";
+
+  const trendingSongs = getTrendingTracks(items);
+
+  if (!trendingSongs.length) {
+    trendingTracks.innerHTML = `
+      <div class="fresh-empty">
+        No trending songs yet.
+        Songs will appear here as genuine plays are recorded.
+      </div>`;
+    return;
+  }
+
+  trendingSongs.forEach((track, index) => {
+    trendingTracks.appendChild(
+      createDiscoveryCard(track, index, true)
+    );
+  });
+}
+
+/* =========================================
+   POPULAR SONGS TOP 10
 ========================================= */
 
 function displayPopularTracks(items) {
@@ -167,11 +330,9 @@ function displayPopularTracks(items) {
 
   popularTrackList.innerHTML = "";
 
-  const popularTracks = [...items]
-    .sort((a, b) => Number(b.views || 0) - Number(a.views || 0))
-    .slice(0, 10);
+  const popularSongs = getTrendingTracks(items);
 
-  if (!popularTracks.length) {
+  if (!popularSongs.length) {
     popularTrackList.innerHTML = `
       <p class="popular-loading">
         No popular songs available yet.
@@ -179,44 +340,41 @@ function displayPopularTracks(items) {
     return;
   }
 
-  popularTracks.forEach((track, index) => {
-    const card = document.createElement("a");
-
-    card.className = "popular-card";
+  popularSongs.forEach((track, index) => {
+    const card = createElement("a", "popular-card");
     card.href = getSongPageUrl(track);
 
-    const rank = document.createElement("span");
-    rank.className = "popular-rank";
-    rank.textContent = String(index + 1).padStart(2, "0");
+    const rank = createElement(
+      "span",
+      "popular-rank",
+      String(index + 1).padStart(2, "0")
+    );
 
-    const info = document.createElement("div");
-    info.className = "popular-info";
+    const info = createElement("div", "popular-info");
 
-    const title = document.createElement("h3");
-    title.className = "popular-title";
-    title.textContent = track.title || "Untitled";
-
-    const artist = document.createElement("p");
-    artist.className = "popular-artist";
-    artist.textContent = track.artist || "Unknown artist";
-
-    const views = document.createElement("p");
-    views.className = "popular-views";
-    views.textContent =
-      `${Number(track.views || 0).toLocaleString()} plays`;
-
-    info.append(title, artist, views);
+    info.append(
+      createElement("h3", "popular-title", track.title || "Untitled"),
+      createElement("p", "popular-artist", track.artist || "Unknown artist"),
+      createElement(
+        "p",
+        "popular-views",
+        `${getPlayCount(track).toLocaleString()} plays`
+      )
+    );
 
     if (track.cover) {
-      const cover = document.createElement("img");
-      cover.className = "popular-cover";
+      const cover = createElement("img", "popular-cover");
       cover.src = track.cover;
       cover.alt = `${track.title || "Song"} cover artwork`;
       cover.loading = "lazy";
       card.append(rank, cover, info);
     } else {
-      const placeholder = document.createElement("div");
-      placeholder.className = "popular-cover";
+      const placeholder = createElement(
+        "div",
+        "popular-cover",
+        "♫"
+      );
+
       placeholder.style.cssText = `
         display:flex;
         align-items:center;
@@ -224,15 +382,14 @@ function displayPopularTracks(items) {
         color:#C49A59;
         font-size:24px;
       `;
-      placeholder.textContent = "♫";
+
       card.append(rank, placeholder, info);
     }
 
-    const arrow = document.createElement("span");
-    arrow.className = "popular-arrow";
-    arrow.textContent = "›";
+    card.appendChild(
+      createElement("span", "popular-arrow", "›")
+    );
 
-    card.appendChild(arrow);
     popularTrackList.appendChild(card);
   });
 }
@@ -257,14 +414,15 @@ function displayFeaturedMusic(items) {
     items.find(item => item.key === featuredKey) || items[0];
 
   if (track.cover) {
-    const coverLink = document.createElement("a");
+    const coverLink = createElement("a");
     coverLink.href = getSongPageUrl(track);
     coverLink.style.display = "block";
 
-    const cover = document.createElement("img");
+    const cover = createElement("img");
     cover.src = track.cover;
     cover.alt = `${track.title || "Song"} cover`;
     cover.loading = "lazy";
+
     cover.style.cssText = `
       width:100%;
       max-width:260px;
@@ -277,17 +435,24 @@ function displayFeaturedMusic(items) {
     featured.appendChild(coverLink);
   }
 
-  const title = document.createElement("h3");
-  title.textContent = track.title || "Untitled song";
+  const title = createElement(
+    "h3",
+    "",
+    track.title || "Untitled song"
+  );
 
-  const artist = document.createElement("p");
-  artist.textContent = track.artist || "Unknown artist";
+  const artist = createElement(
+    "p",
+    "",
+    track.artist || "Unknown artist"
+  );
 
-  const audio = document.createElement("audio");
+  const audio = createElement("audio");
   audio.controls = true;
   audio.preload = "none";
 
   const audioUrl = new URL(track.url, window.location.origin);
+
   audioUrl.searchParams.set(
     "filename",
     `${track.artist || "Unknown artist"} - ${track.title || "Untitled song"}`
@@ -317,6 +482,19 @@ function displayFeaturedMusic(items) {
         throw new Error("Could not record featured song play.");
       }
 
+      const result = await response.json();
+
+      const updatedTrack = tracks.find(
+        item => getSongId(item) === songId
+      );
+
+      if (updatedTrack && Number.isFinite(Number(result.views))) {
+        updatedTrack.views = Number(result.views);
+
+        displayPopularTracks(tracks);
+        displayTrendingTracks(tracks);
+      }
+
     } catch (error) {
       console.error("Featured play count error:", error);
       viewRequestSent = false;
@@ -325,10 +503,9 @@ function displayFeaturedMusic(items) {
 
   featured.append(title, artist, audio);
 
-  const detailsLink = document.createElement("a");
+  const detailsLink = createElement("a", "button outline", "View song details");
   detailsLink.href = getSongPageUrl(track);
-  detailsLink.className = "button outline";
-  detailsLink.textContent = "View song details";
+
   detailsLink.style.cssText = `
     display:inline-flex;
     margin-top:12px;
@@ -341,13 +518,14 @@ function displayFeaturedMusic(items) {
 }
 
 /* =========================================
-   LOAD MUSIC
+   LOAD MUSIC FROM EXISTING API
 ========================================= */
-
 
 async function loadMusic() {
   try {
-    const response = await fetch("/api/music");
+    const response = await fetch("/api/music", {
+      cache: "no-store"
+    });
 
     if (!response.ok) {
       throw new Error("Music could not load.");
@@ -355,7 +533,10 @@ async function loadMusic() {
 
     const data = await response.json();
 
-    tracks = Array.isArray(data.tracks) ? data.tracks : [];
+    tracks = Array.isArray(data.tracks)
+      ? data.tracks
+      : [];
+
     featuredKey = data.featuredKey || "";
 
     if (isGospelPage) {
@@ -365,6 +546,8 @@ async function loadMusic() {
 
     displayFeaturedMusic(tracks);
     displayTracks(tracks);
+    displayFreshList(tracks);
+    displayTrendingTracks(tracks);
     displayPopularTracks(tracks);
 
   } catch (error) {
@@ -384,14 +567,26 @@ async function loadMusic() {
           Popular songs are temporarily unavailable.
         </p>`;
     }
+
+    if (freshListTracks) {
+      freshListTracks.innerHTML = `
+        <div class="fresh-empty">
+          Fresh releases are temporarily unavailable.
+        </div>`;
+    }
+
+    if (trendingTracks) {
+      trendingTracks.innerHTML = `
+        <div class="fresh-empty">
+          Trending songs are temporarily unavailable.
+        </div>`;
+    }
   }
 }
-
 
 /* =========================================
    MUSIC SEARCH
 ========================================= */
-
 
 if (searchInput) {
   searchInput.addEventListener("input", () => {
@@ -407,7 +602,6 @@ if (searchInput) {
     displayTracks(filteredTracks);
   });
 }
-
 
 /* =========================================
    PREMIUM MOBILE NAVIGATION
