@@ -1085,6 +1085,7 @@ let activeTagFilter = "";
 
 const currentSongTags = ${safeJson(rawTags)};
 
+
 /* =========================================
    PLAY COUNT
 ========================================= */
@@ -1121,6 +1122,7 @@ loadSongViews();
 audio.addEventListener("play", async function () {
   if (viewRequestSent) return;
 
+  // Prevent duplicate requests while this request is running.
   viewRequestSent = true;
 
   try {
@@ -1133,17 +1135,20 @@ audio.addEventListener("play", async function () {
       }
     );
 
-    if (response.ok) {
-      await loadSongViews();
-    } else {
-      console.error("Could not record song play.");
+    if (!response.ok) {
+      throw new Error("Could not record song view.");
     }
+
+    // Refresh the displayed count after a successful request.
+    await loadSongViews();
 
   } catch (error) {
     console.error("Play count error:", error);
+
+    // Allow another attempt when the listener presses Play again.
+    viewRequestSent = false;
   }
 });
-
 
 /* =========================================
    SONG SHARING
