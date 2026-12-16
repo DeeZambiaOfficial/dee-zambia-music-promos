@@ -369,6 +369,102 @@
       <p id="manageMessage"></p>
     </div>
 
+    <!-- NEWS MANAGEMENT -->
+
+    <div class="admin-card" id="newsManagement">
+      <h2>NEWS Management</h2>
+      <p>Create, edit, publish and manage website news articles.</p>
+
+      <form id="newsForm" enctype="multipart/form-data">
+        <input type="hidden" name="id" id="newsId">
+
+        <input
+          type="text"
+          name="title"
+          id="newsTitle"
+          placeholder="News headline"
+          maxlength="120"
+          required
+        >
+
+        <textarea
+          name="excerpt"
+          id="newsExcerpt"
+          placeholder="Short article summary (optional)"
+          maxlength="300"
+        ></textarea>
+
+        <textarea
+          name="content"
+          id="newsContent"
+          placeholder="Write the full news article..."
+          maxlength="10000"
+          required
+          style="min-height:220px"
+        ></textarea>
+
+        <input
+          type="text"
+          name="category"
+          id="newsCategory"
+          placeholder="Category (e.g. Music, Entertainment, Gospel)"
+          maxlength="40"
+          value="Music"
+        >
+
+        <label>News cover image (JPG, PNG or WebP)</label>
+        <input
+          type="file"
+          name="cover"
+          id="newsCover"
+          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+        >
+
+        <label>
+          <input
+            type="checkbox"
+            id="newsPublished"
+            name="published"
+            value="true"
+            checked
+            style="display:inline;width:auto;margin-right:8px"
+          >
+          Publish immediately
+        </label>
+
+        <button class="main-button" type="submit" id="newsSubmitButton">
+          Publish News
+        </button>
+
+        <button
+          type="button"
+          id="newsCancelButton"
+          class="logout-button"
+          hidden
+        >
+          Cancel Editing
+        </button>
+      </form>
+
+      <p id="newsMessage"></p>
+
+      <hr style="border-color:#333;margin:25px 0">
+
+      <h3>Existing Articles</h3>
+
+      <button
+        type="button"
+        class="main-button"
+        id="refreshNewsButton"
+      >
+        Refresh News
+      </button>
+
+      <div id="newsAdminList">
+        Loading news articles...
+      </div>
+    </div>
+
   </div>
 
   <script>
@@ -388,6 +484,250 @@
     let featuredExpiry = null;
     let featuredTimer = null;
     let loadingSongs = false;
+    
+/* =========================================
+   NEWS MANAGEMENT
+========================================= */
+
+const newsForm = document.getElementById("newsForm");
+const newsMessage = document.getElementById("newsMessage");
+const newsAdminList = document.getElementById("newsAdminList");
+const newsSubmitButton = document.getElementById("newsSubmitButton");
+const newsCancelButton = document.getElementById("newsCancelButton");
+
+let loadingNews = false;
+
+function resetNewsForm() {
+  newsForm.reset();
+
+  document.getElementById("newsId").value = "";
+  document.getElementById("newsCategory").value = "Music";
+  document.getElementById("newsPublished").checked = true;
+
+  newsSubmitButton.textContent = "Publish News";
+  newsCancelButton.hidden = true;
+}
+
+function editNewsArticle(article) {
+  document.getElementById("newsId").value = article.id;
+  document.getElementById("newsTitle").value = article.title;
+  document.getElementById("newsExcerpt").value = article.excerpt || "";
+  document.getElementById("newsContent").value = article.content;
+  document.getElementById("newsCategory").value = article.category || "News";
+  document.getElementById("newsPublished").checked = article.published === true;
+
+  document.getElementById("newsCover").value = "";
+
+  newsSubmitButton.textContent = "Save News Changes";
+  newsCancelButton.hidden = false;
+
+  newsMessage.textContent = "Editing: " + article.title;
+
+  document.getElementById("newsManagement").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+async function loadNews() {
+  if (!authenticated || loadingNews) return;
+
+  loadingNews = true;
+  newsAdminList.textContent = "Loading news articles...";
+
+  try {
+    const response = await fetch("/api/admin/news", {
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+
+    if (response.status === 401) {
+      showLogin("Your session expired. Please log in again.");
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error("Unable to load news.");
+    }
+
+    const data = await response.json();
+    const articles = Array.isArray(data.articles)
+      ? data.articles
+      : [];
+
+    newsAdminList.innerHTML = "";
+
+    if (!articles.length) {
+      newsAdminList.textContent = "No news articles yet.";
+      return;
+    }
+
+    articles.forEach(article => {
+      const item = document.createElement("div");
+      item.className = "song";
+
+      if (article.cover) {
+        const image = document.createElement("img");
+        image.src = article.cover;
+        image.alt = "News cover";
+        image.loading = "lazy";
+        item.appendChild(image);
+      }
+
+      const title = document.createElement("h3");
+      title.textContent = article.title;
+
+      const category = document.createElement("p");
+      category.textContent = "Category: " + article.category;
+
+      const status = document.createElement("p");
+      status.textContent = article.published
+        ? "Status: Published"
+        : "Status: Draft";
+      status.style.color = article.published ? "#d9a441" : "#aaa";
+
+      const date = document.createElement("p");
+      date.textContent = article.updatedAt
+        ? "Last updated: " + new Date(article.updatedAt).toLocaleString()
+        : "";
+
+      const editButton = document.createElement("button");
+      editButton.textContent = "Edit Article";
+      editButton.addEventListener("click", () => {
+        editNewsArticle(article);
+      });
+
+      const deleteButton = document.createElement("button");
+      deleteButton.textContent = "Delete Article";
+      deleteButton.className = "delete-button";
+
+      deleteButton.addEventListener("click", async () => {
+        if (!confirm(`Delete "${article.title}" permanently?`)) {
+          return;
+        }
+
+        deleteButton.disabled = true;
+        newsMessage.textContent = "Deleting article...";
+
+        try {
+          const deleteResponse = await fetch("/api/admin/news", {
+            method: "DELETE",
+            credentials: "same-origin",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ id: article.id })
+          });
+
+          const result = await deleteResponse.json();
+
+          if (deleteResponse.status === 401) {
+            showLogin("Your session expired. Please log in again.");
+            return;
+          }
+
+          newsMessage.textContent =
+            result.message || result.error || "Unable to delete article.";
+
+          if (deleteResponse.ok) {
+            await loadNews();
+          } else {
+            deleteButton.disabled = false;
+          }
+
+        } catch (error) {
+          newsMessage.textContent = "Unable to delete article.";
+          deleteButton.disabled = false;
+        }
+      });
+
+      item.append(
+        title,
+        category,
+        status,
+        date,
+        editButton,
+        deleteButton
+      );
+
+      newsAdminList.appendChild(item);
+    });
+
+  } catch (error) {
+    newsAdminList.textContent =
+      "Unable to load news. Please refresh.";
+  } finally {
+    loadingNews = false;
+  }
+}
+
+// Create or update a news article.
+newsForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!authenticated) {
+    return showLogin("Please log in again.");
+  }
+
+  const id = document.getElementById("newsId").value;
+  const form = new FormData(newsForm);
+
+  // Always send an explicit publication status.
+  form.set(
+    "published",
+    document.getElementById("newsPublished").checked
+      ? "true"
+      : "false"
+  );
+
+  const editing = Boolean(id);
+
+  if (editing) {
+    form.set("id", id);
+  }
+
+  newsSubmitButton.disabled = true;
+  newsMessage.textContent = editing
+    ? "Saving news changes..."
+    : "Creating news article...";
+
+  try {
+    const response = await fetch("/api/admin/news", {
+      method: editing ? "PUT" : "POST",
+      body: form,
+      credentials: "same-origin"
+    });
+
+    const result = await response.json();
+
+    if (response.status === 401) {
+      showLogin("Your session expired. Please log in again.");
+      return;
+    }
+
+    newsMessage.textContent =
+      result.message || result.error || "Unable to save news.";
+
+    if (response.ok) {
+      resetNewsForm();
+      await loadNews();
+    }
+
+  } catch (error) {
+    newsMessage.textContent = "Unable to save news article.";
+  } finally {
+    newsSubmitButton.disabled = false;
+  }
+});
+
+newsCancelButton.addEventListener("click", () => {
+  resetNewsForm();
+  newsMessage.textContent = "Editing cancelled.";
+});
+
+document.getElementById("refreshNewsButton")
+  .addEventListener("click", loadNews);
+
     
 /* =========================================
    CUSTOM SONG TAG MANAGER
@@ -537,15 +877,16 @@ const uploadTagManager = createTagEditor(
     }
 
     function showDashboard() {
-      authenticated = true;
+  authenticated = true;
 
-      loginPanel.hidden = true;
-      dashboard.hidden = false;
+  loginPanel.hidden = true;
+  dashboard.hidden = false;
 
-      loginMessage.textContent = "";
+  loginMessage.textContent = "";
 
-      loadSongs();
-    }
+  loadSongs();
+  loadNews();
+}
 
     async function checkSession() {
       try {
