@@ -246,7 +246,7 @@ function createDiscoveryCard(track, index, showViews) {
       createElement(
         "p",
         "fresh-track-meta",
-        `${getPlayCount(track).toLocaleString()} plays`
+        `${getPlayCount(track).toLocaleString()} views`
       )
     );
   } else {
@@ -358,7 +358,7 @@ function displayPopularTracks(items) {
       createElement(
         "p",
         "popular-views",
-        `${getPlayCount(track).toLocaleString()} plays`
+        `${getPlayCount(track).toLocaleString()} views`
       )
     );
 
