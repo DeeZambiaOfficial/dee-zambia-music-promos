@@ -1399,3 +1399,79 @@ footer p {
     transition: none !important;
   }
 }
+
+
+/* GOSPEL MUSIC CATEGORY */
+.gospel-category {
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin: 15px 0 30px;
+}
+
+.gospel-category-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 25px;
+  border: 1px solid rgba(184, 149, 80, 0.3);
+  border-radius: 14px;
+  background: linear-gradient(110deg, #171512, #0d0d0d);
+}
+
+.gospel-eyebrow {
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+.gospel-category-info h2 {
+  color: var(--text);
+  font-size: 27px;
+  margin: 10px 0;
+}
+
+.gospel-category-info h2 em {
+  color: var(--gold-light);
+}
+
+.gospel-category-info p {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0;
+}
+
+.gospel-category-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 18px;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  color: var(--gold-light);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.gospel-category-link:hover {
+  background: var(--gold);
+  color: #080808;
+}
+
+@media (max-width: 600px) {
+  .gospel-category-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px;
+  }
+
+  .gospel-category-link {
+    width: 100%;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+}
