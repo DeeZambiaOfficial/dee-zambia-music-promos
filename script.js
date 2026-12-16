@@ -295,7 +295,7 @@ function displayFreshList(items) {
 
 /* =========================================
    TRENDING NOW
-   10 MOST PLAYED SONGS
+   10 MOST VIEWED SONGS
 ========================================= */
 
 function displayTrendingTracks(items) {
@@ -309,7 +309,7 @@ function displayTrendingTracks(items) {
     trendingTracks.innerHTML = `
       <div class="fresh-empty">
         No trending songs yet.
-        Songs will appear here as genuine plays are recorded.
+        Songs will appear here as genuine views are recorded.
       </div>`;
     return;
   }
