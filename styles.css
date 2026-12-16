@@ -1671,10 +1671,10 @@ footer p {
 .news-card img {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  background: var(--panel-light);
-  transition: transform .5s ease;
+  height: 380px;
+  object-fit: contain;
+  object-position: center;
+  background: #101010;
 }
 
 .news-card:hover img {
