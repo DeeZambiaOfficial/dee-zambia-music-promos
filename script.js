@@ -9,6 +9,20 @@ const searchInput = document.getElementById("searchInput");
 let tracks = [];
 let featuredKey = "";
 
+const isGospelPage = document.body.dataset.page === "gospel";
+
+function isGospelTrack(track) {
+  const tags = Array.isArray(track.tags) ? track.tags : [];
+
+  return tags.some(tag =>
+    String(tag).trim().toLowerCase().includes("gospel")
+  );
+}
+
+function getVisibleTracks() {
+  return isGospelPage ? tracks.filter(isGospelTrack) : tracks;
+}
+
 /* =========================================
    SONG PAGE HELPERS
 ========================================= */
@@ -330,6 +344,7 @@ function displayFeaturedMusic(items) {
    LOAD MUSIC
 ========================================= */
 
+
 async function loadMusic() {
   try {
     const response = await fetch("/api/music");
@@ -342,6 +357,11 @@ async function loadMusic() {
 
     tracks = Array.isArray(data.tracks) ? data.tracks : [];
     featuredKey = data.featuredKey || "";
+
+    if (isGospelPage) {
+      displayTracks(getVisibleTracks());
+      return;
+    }
 
     displayFeaturedMusic(tracks);
     displayTracks(tracks);
@@ -367,15 +387,17 @@ async function loadMusic() {
   }
 }
 
+
 /* =========================================
    MUSIC SEARCH
 ========================================= */
+
 
 if (searchInput) {
   searchInput.addEventListener("input", () => {
     const query = searchInput.value.trim().toLowerCase();
 
-    const filteredTracks = tracks.filter(track => {
+    const filteredTracks = getVisibleTracks().filter(track => {
       const title = String(track.title || "").toLowerCase();
       const artist = String(track.artist || "").toLowerCase();
 
@@ -385,6 +407,7 @@ if (searchInput) {
     displayTracks(filteredTracks);
   });
 }
+
 
 /* =========================================
    PREMIUM MOBILE NAVIGATION
