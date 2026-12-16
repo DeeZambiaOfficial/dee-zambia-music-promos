@@ -639,7 +639,137 @@ if (menuToggle && siteNav) {
 }
 
 /* =========================================
+   DEE ZAMBIA NEWS
+   PUBLISHED ARTICLES
+========================================= */
+
+async function loadNews() {
+  const newsContainer = document.getElementById("newsContainer");
+
+  if (!newsContainer) return;
+
+  newsContainer.innerHTML = `
+    <div class="news-empty">
+      <span>✦</span>
+      <h3>Loading news...</h3>
+      <p>Getting the latest stories for you.</p>
+    </div>`;
+
+  try {
+    const response = await fetch("/api/news", {
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("News could not load.");
+    }
+
+    const data = await response.json();
+
+    const articles = Array.isArray(data.articles)
+      ? data.articles
+      : [];
+
+    newsContainer.innerHTML = "";
+
+    if (!articles.length) {
+      newsContainer.innerHTML = `
+        <div class="news-empty">
+          <span>✦</span>
+          <h3>News coming soon.</h3>
+          <p>Stay connected for the latest music releases, artist updates and entertainment news.</p>
+        </div>`;
+      return;
+    }
+
+    articles.forEach(article => {
+      const card = createElement("article", "news-card");
+
+      if (article.cover) {
+        const image = createElement("img");
+        image.className = "news-card-image";
+        image.src = article.cover;
+        image.alt = article.title + " cover image";
+        image.loading = "lazy";
+
+        card.appendChild(image);
+      }
+
+      const content = createElement("div", "news-card-content");
+
+      const category = createElement(
+        "span",
+        "news-category",
+        article.category || "News"
+      );
+
+      const dateValue = Number(article.publishedAt);
+      const date = createElement(
+        "span",
+        "news-date",
+        Number.isFinite(dateValue) && dateValue > 0
+          ? new Date(dateValue).toLocaleDateString()
+          : ""
+      );
+
+      const title = createElement(
+        "h3",
+        "",
+        article.title || "Untitled article"
+      );
+
+      const excerpt = createElement(
+        "p",
+        "",
+        article.excerpt || "Read the latest story from Dee Zambia."
+      );
+
+      const details = createElement("details", "news-details");
+
+      const readMore = createElement(
+        "summary",
+        "news-read-more",
+        "Read Full Article"
+      );
+
+      const fullContent = createElement(
+        "p",
+        "news-full-content",
+        article.content || ""
+      );
+
+      fullContent.style.whiteSpace = "pre-wrap";
+
+      details.append(readMore, fullContent);
+
+      content.append(
+        category,
+        date,
+        title,
+        excerpt,
+        details
+      );
+
+      card.appendChild(content);
+      newsContainer.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error("NEWS loading error:", error);
+
+    newsContainer.innerHTML = `
+      <div class="news-empty">
+        <span>✦</span>
+        <h3>News temporarily unavailable.</h3>
+        <p>Please try again later.</p>
+      </div>`;
+  }
+}
+
+
+/* =========================================
    START WEBSITE
 ========================================= */
 
 loadMusic();
+loadNews();
