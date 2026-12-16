@@ -686,14 +686,24 @@ async function loadNews() {
       const card = createElement("article", "news-card");
 
       if (article.cover) {
-        const image = createElement("img");
-        image.className = "news-card-image";
-        image.src = article.cover;
-        image.alt = article.title + " cover image";
-        image.loading = "lazy";
+  const image = createElement("img");
+  image.className = "news-card-image";
 
-        card.appendChild(image);
-      }
+  image.src = new URL(
+    article.cover,
+    window.location.origin
+  ).href;
+
+  image.alt = `${article.title || "News"} cover image`;
+  image.loading = "lazy";
+
+  image.onerror = () => {
+    console.error("News cover failed to load:", image.src);
+    image.style.display = "none";
+  };
+
+  card.appendChild(image);
+}
 
       const content = createElement("div", "news-card-content");
 
