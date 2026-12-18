@@ -109,6 +109,243 @@
       </a>
     </div>
   </section>
+  
+
+<!-- LATEST VIDEOS SECTION -->
+<style>
+  .homepage-videos {
+    padding: 45px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .homepage-videos-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .homepage-videos-heading h2 {
+    color: var(--text);
+    font-size: 28px;
+    margin: 6px 0 0;
+  }
+
+  .homepage-videos-heading h2 em {
+    color: var(--gold-light);
+  }
+
+  .homepage-video-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .homepage-video-card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+  }
+
+  .homepage-video-player {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+  }
+
+  .homepage-video-player img,
+  .homepage-video-player iframe {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 0;
+    display: block;
+  }
+
+  .homepage-video-play {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: rgba(0,0,0,.2);
+    color: white;
+    font-size: 48px;
+    cursor: pointer;
+  }
+
+  .homepage-video-play:hover {
+    background: rgba(0,0,0,.4);
+  }
+
+  .homepage-video-info {
+    padding: 14px;
+  }
+
+  .homepage-video-info h3 {
+    color: var(--text);
+    font-size: 15px;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .homepage-video-info p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 8px 0 0;
+    overflow-wrap: anywhere;
+  }
+
+  .homepage-videos-empty {
+    color: var(--muted);
+    text-align: center;
+    padding: 25px 10px;
+    grid-column: 1 / -1;
+  }
+
+  .homepage-videos-link {
+    display: inline-block;
+    margin-top: 24px;
+    color: var(--gold-light);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  @media (max-width: 700px) {
+    .homepage-video-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .homepage-video-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<section class="homepage-videos" id="homepage-videos">
+  <div class="homepage-videos-heading">
+    <div>
+      <div class="eyebrow">WATCH THE LATEST</div>
+      <h2>Latest <em>Videos</em></h2>
+    </div>
+    <span class="section-count">04 / WATCH</span>
+  </div>
+
+  <div id="homepageVideoGrid" class="homepage-video-grid">
+    <p class="homepage-videos-empty">Loading videos...</p>
+  </div>
+
+  <a href="/videos.html" class="homepage-videos-link">
+    View All Videos →
+  </a>
+</section>
+
+<script>
+(async function loadHomepageVideos() {
+  const grid = document.getElementById("homepageVideoGrid");
+  if (!grid) return;
+
+  try {
+    const response = await fetch("/api/videos", {
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("Videos could not be loaded.");
+    }
+
+    const data = await response.json();
+    const videos = Array.isArray(data.videos) ? data.videos : [];
+
+    grid.replaceChildren();
+
+    if (!videos.length) {
+      grid.innerHTML =
+        '<p class="homepage-videos-empty">No videos available yet. Check back soon.</p>';
+      return;
+    }
+
+    videos.slice(0, 6).forEach(video => {
+      if (!/^[a-zA-Z0-9_-]{11}$/.test(video.youtubeId || "")) {
+        return;
+      }
+
+      const card = document.createElement("article");
+      card.className = "homepage-video-card";
+
+      const player = document.createElement("div");
+      player.className = "homepage-video-player";
+
+      const thumbnail = document.createElement("img");
+      thumbnail.src =
+        "https://i.ytimg.com/vi/" +
+        video.youtubeId +
+        "/hqdefault.jpg";
+      thumbnail.alt = video.title || "Video thumbnail";
+      thumbnail.loading = "lazy";
+
+      const playButton = document.createElement("button");
+      playButton.className = "homepage-video-play";
+      playButton.type = "button";
+      playButton.setAttribute(
+        "aria-label",
+        "Play " + (video.title || "video")
+      );
+      playButton.textContent = "▶";
+
+      playButton.addEventListener("click", () => {
+        const iframe = document.createElement("iframe");
+        iframe.src =
+          "https://www.youtube-nocookie.com/embed/" +
+          video.youtubeId +
+          "?autoplay=1";
+        iframe.title = video.title || "YouTube video";
+        iframe.allow =
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        iframe.allowFullscreen = true;
+
+        player.replaceChildren(iframe);
+      });
+
+      player.append(thumbnail, playButton);
+
+      const info = document.createElement("div");
+      info.className = "homepage-video-info";
+
+      const title = document.createElement("h3");
+      title.textContent = video.title || "Untitled video";
+      info.appendChild(title);
+
+      if (video.description) {
+        const description = document.createElement("p");
+        description.textContent = video.description;
+        info.appendChild(description);
+      }
+
+      card.append(player, info);
+      grid.appendChild(card);
+    });
+
+    if (!grid.children.length) {
+      grid.innerHTML =
+        '<p class="homepage-videos-empty">No videos available yet. Check back soon.</p>';
+    }
+
+  } catch (error) {
+    grid.innerHTML =
+      '<p class="homepage-videos-empty">Videos are temporarily unavailable. Please try again later.</p>';
+  }
+})();
+</script>
 
   <section id="featured-music" class="featured-music">
     <div class="featured-header">
