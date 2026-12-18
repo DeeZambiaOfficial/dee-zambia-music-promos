@@ -243,22 +243,150 @@
     </span>
   </footer>
 
-  <script>
-    const year = document.getElementById("year");
-    if (year) year.textContent = new Date().getFullYear();
+<script>
+  const year = document.getElementById("year");
+  if (year) year.textContent = new Date().getFullYear();
 
-    const menuToggle = document.querySelector(".menu-toggle");
-    const siteNav = document.getElementById("siteNav");
+  const menuToggle = document.querySelector(".menu-toggle");
+  const siteNav = document.getElementById("siteNav");
 
-    if (menuToggle && siteNav) {
-      menuToggle.addEventListener("click", () => {
-        const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+  if (menuToggle && siteNav) {
+    menuToggle.addEventListener("click", () => {
+      const isOpen =
+        menuToggle.getAttribute("aria-expanded") === "true";
 
-        menuToggle.setAttribute("aria-expanded", String(!isOpen));
-        siteNav.classList.toggle("open", !isOpen);
-      });
+      menuToggle.setAttribute("aria-expanded", String(!isOpen));
+      siteNav.classList.toggle("open", !isOpen);
+    });
+  }
+
+  /* =========================================
+     LOAD PUBLISHED YOUTUBE VIDEOS
+  ========================================= */
+
+  const videoGrid = document.getElementById("videoGrid");
+
+  function showVideoMessage(title, description) {
+    videoGrid.innerHTML = "";
+
+    const empty = document.createElement("div");
+    empty.className = "videos-empty";
+
+    const icon = document.createElement("div");
+    icon.className = "videos-empty-icon";
+    icon.textContent = "▶";
+
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = description;
+
+    empty.append(icon, heading, paragraph);
+    videoGrid.appendChild(empty);
+  }
+
+  function createVideoCard(video) {
+    const card = document.createElement("article");
+    card.className = "video-card";
+
+    const frame = document.createElement("div");
+    frame.className = "video-frame";
+
+    const iframe = document.createElement("iframe");
+    iframe.src =
+      "https://www.youtube-nocookie.com/embed/" +
+      encodeURIComponent(video.youtubeId);
+
+    iframe.title = video.title;
+    iframe.loading = "lazy";
+    iframe.allow =
+      "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    iframe.allowFullscreen = true;
+
+    frame.appendChild(iframe);
+
+    const info = document.createElement("div");
+    info.className = "video-info";
+
+    const title = document.createElement("h3");
+    title.textContent = video.title;
+
+    info.appendChild(title);
+
+    if (video.description) {
+      const description = document.createElement("p");
+      description.textContent = video.description;
+      info.appendChild(description);
     }
-  </script>
 
+    card.append(frame, info);
+
+    return card;
+  }
+
+  async function loadVideos() {
+    showVideoMessage(
+      "Loading videos...",
+      "Please wait while we load the latest videos."
+    );
+
+    try {
+      const response = await fetch("/api/videos", {
+        cache: "no-store"
+      });
+
+      if (!response.ok) {
+        throw new Error("Unable to load videos.");
+      }
+
+      const data = await response.json();
+
+      const videos = Array.isArray(data.videos)
+        ? data.videos
+        : [];
+
+      videoGrid.innerHTML = "";
+
+      if (!videos.length) {
+        showVideoMessage(
+          "Videos coming soon",
+          "Exciting music videos and artist visuals will appear here. Stay connected with Dee Zambia Music Promos."
+        );
+        return;
+      }
+
+      videos.forEach(video => {
+        if (
+          !video ||
+          typeof video.title !== "string" ||
+          typeof video.youtubeId !== "string" ||
+          !/^[a-zA-Z0-9_-]{11}$/.test(video.youtubeId)
+        ) {
+          return;
+        }
+
+        videoGrid.appendChild(createVideoCard(video));
+      });
+
+      if (!videoGrid.children.length) {
+        showVideoMessage(
+          "Videos coming soon",
+          "New music videos and artist visuals will appear here."
+        );
+      }
+
+    } catch (error) {
+      showVideoMessage(
+        "Unable to load videos",
+        "Please refresh the page and try again."
+      );
+    }
+  }
+
+  loadVideos();
+</script>
+  
 </body>
 </html>
