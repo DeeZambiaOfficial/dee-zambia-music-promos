@@ -15,6 +15,20 @@ const searchInput = document.getElementById("searchInput");
 
 let tracks = [];
 let featuredKey = "";
+/* =========================================
+   DEE ZAMBIA VISIT SESSION
+========================================= */
+
+function getDZVisitId() {
+  let visitId = sessionStorage.getItem("dz_visit_id");
+
+  if (!visitId) {
+    visitId = crypto.randomUUID();
+    sessionStorage.setItem("dz_visit_id", visitId);
+  }
+
+  return visitId;
+}
 
 const isGospelPage = document.body.dataset.page === "gospel";
 
@@ -473,9 +487,12 @@ function displayFeaturedMusic(items) {
       const response = await fetch(
         "/api/plays/" + encodeURIComponent(songId),
         {
-          method: "POST",
-          credentials: "same-origin"
-        }
+  method: "POST",
+  credentials: "same-origin",
+  headers: {
+    "X-DZ-Visit": getDZVisitId()
+  }
+}
       );
 
       if (!response.ok) {
