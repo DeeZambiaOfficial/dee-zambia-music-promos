@@ -460,9 +460,81 @@
         Refresh News
       </button>
 
-      <div id="newsAdminList">
+            <div id="newsAdminList">
         Loading news articles...
       </div>
+    </div>
+
+    <!-- VIDEOS MANAGEMENT -->
+
+    <div class="admin-card" id="videosManagement">
+      <h2>Videos Management</h2>
+      <p>Add and manage YouTube videos on Dee Zambia Music Promos.</p>
+
+      <form id="videoForm">
+        <input type="hidden" id="videoId">
+
+        <input
+          type="text"
+          id="videoTitle"
+          placeholder="Video title"
+          maxlength="120"
+          required
+        >
+
+        <input
+          type="url"
+          id="videoUrl"
+          placeholder="YouTube video link"
+          maxlength="500"
+          required
+        >
+
+        <textarea
+          id="videoDescription"
+          placeholder="Short video description (optional)"
+          maxlength="500"
+        ></textarea>
+
+        <label>
+          <input
+            type="checkbox"
+            id="videoPublished"
+            checked
+            style="display:inline;width:auto;margin-right:8px"
+          >
+          Publish video
+        </label>
+
+        <button class="main-button" type="submit" id="videoSubmitButton">
+          Add Video
+        </button>
+
+        <button
+          type="button"
+          id="videoCancelButton"
+          class="logout-button"
+          hidden
+        >
+          Cancel Editing
+        </button>
+      </form>
+
+      <p id="videoMessage"></p>
+
+      <hr style="border-color:#333;margin:25px 0">
+
+      <h3>Existing Videos</h3>
+
+      <button
+        type="button"
+        class="main-button"
+        id="refreshVideosButton"
+      >
+        Refresh Videos
+      </button>
+
+      <div id="videoAdminList">Loading videos...</div>
     </div>
 
   </div>
@@ -886,6 +958,18 @@ const uploadTagManager = createTagEditor(
 
   loadSongs();
   loadNews();
+}
+    function showDashboard() {
+  authenticated = true;
+
+  loginPanel.hidden = true;
+  dashboard.hidden = false;
+
+  loginMessage.textContent = "";
+
+  loadSongs();
+  loadNews();
+  loadVideos();
 }
 
     async function checkSession() {
@@ -1525,6 +1609,241 @@ createTagEditor(
 
     document.getElementById("refreshFeaturedButton")
       .addEventListener("click", loadSongs);
+    
+/* =========================================
+   VIDEOS MANAGEMENT
+========================================= */
+
+const videoForm = document.getElementById("videoForm");
+const videoMessage = document.getElementById("videoMessage");
+const videoAdminList = document.getElementById("videoAdminList");
+const videoSubmitButton = document.getElementById("videoSubmitButton");
+const videoCancelButton = document.getElementById("videoCancelButton");
+
+let loadingVideos = false;
+
+function resetVideoForm() {
+  videoForm.reset();
+
+  document.getElementById("videoId").value = "";
+  document.getElementById("videoPublished").checked = true;
+
+  videoSubmitButton.textContent = "Add Video";
+  videoCancelButton.hidden = true;
+}
+
+function editVideo(video) {
+  document.getElementById("videoId").value = video.id;
+  document.getElementById("videoTitle").value = video.title;
+  document.getElementById("videoUrl").value =
+    "https://www.youtube.com/watch?v=" + video.youtubeId;
+  document.getElementById("videoDescription").value =
+    video.description || "";
+  document.getElementById("videoPublished").checked =
+    video.published === true;
+
+  videoSubmitButton.textContent = "Save Video Changes";
+  videoCancelButton.hidden = false;
+
+  videoMessage.textContent = "Editing: " + video.title;
+
+  document.getElementById("videosManagement").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+async function loadVideos() {
+  if (!authenticated || loadingVideos) return;
+
+  loadingVideos = true;
+  videoAdminList.textContent = "Loading videos...";
+
+  try {
+    const response = await fetch("/api/admin/videos", {
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+
+    if (response.status === 401) {
+      showLogin("Your session expired. Please log in again.");
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error("Unable to load videos.");
+    }
+
+    const data = await response.json();
+    const videos = Array.isArray(data.videos) ? data.videos : [];
+
+    videoAdminList.innerHTML = "";
+
+    if (!videos.length) {
+      videoAdminList.textContent = "No videos added yet.";
+      return;
+    }
+
+    videos.forEach(video => {
+      const item = document.createElement("div");
+      item.className = "song";
+
+      const image = document.createElement("img");
+      image.src =
+        "https://img.youtube.com/vi/" +
+        encodeURIComponent(video.youtubeId) +
+        "/hqdefault.jpg";
+      image.alt = "YouTube thumbnail";
+      image.loading = "lazy";
+
+      const title = document.createElement("h3");
+      title.textContent = video.title;
+
+      const description = document.createElement("p");
+      description.textContent = video.description || "No description.";
+
+      const status = document.createElement("p");
+      status.textContent = video.published
+        ? "Status: Published"
+        : "Status: Draft";
+      status.style.color = video.published ? "#d9a441" : "#aaa";
+
+      const editButton = document.createElement("button");
+      editButton.textContent = "Edit Video";
+      editButton.addEventListener("click", () => editVideo(video));
+
+      const deleteButton = document.createElement("button");
+      deleteButton.textContent = "Delete Video";
+      deleteButton.className = "delete-button";
+
+      deleteButton.addEventListener("click", async () => {
+        if (!confirm(`Delete "${video.title}" permanently?`)) {
+          return;
+        }
+
+        deleteButton.disabled = true;
+        videoMessage.textContent = "Deleting video...";
+
+        try {
+          const deleteResponse = await fetch("/api/admin/videos", {
+            method: "DELETE",
+            credentials: "same-origin",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ id: video.id })
+          });
+
+          const result = await deleteResponse.json();
+
+          if (deleteResponse.status === 401) {
+            showLogin("Your session expired. Please log in again.");
+            return;
+          }
+
+          videoMessage.textContent =
+            result.message || result.error || "Unable to delete video.";
+
+          if (deleteResponse.ok) {
+            await loadVideos();
+          } else {
+            deleteButton.disabled = false;
+          }
+
+        } catch (error) {
+          videoMessage.textContent = "Unable to delete video.";
+          deleteButton.disabled = false;
+        }
+      });
+
+      item.append(
+        image,
+        title,
+        description,
+        status,
+        editButton,
+        deleteButton
+      );
+
+      videoAdminList.appendChild(item);
+    });
+
+  } catch (error) {
+    videoAdminList.textContent =
+      "Unable to load videos. Please refresh.";
+  } finally {
+    loadingVideos = false;
+  }
+}
+
+// Add or update a video.
+videoForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!authenticated) {
+    return showLogin("Please log in again.");
+  }
+
+  const id = document.getElementById("videoId").value;
+
+  const body = {
+    title: document.getElementById("videoTitle").value.trim(),
+    url: document.getElementById("videoUrl").value.trim(),
+    description: document.getElementById("videoDescription").value.trim(),
+    published: document.getElementById("videoPublished").checked
+  };
+
+  const editing = Boolean(id);
+
+  if (editing) {
+    body.id = id;
+  }
+
+  videoSubmitButton.disabled = true;
+  videoMessage.textContent = editing
+    ? "Saving video changes..."
+    : "Adding video...";
+
+  try {
+    const response = await fetch("/api/admin/videos", {
+      method: editing ? "PUT" : "POST",
+      credentials: "same-origin",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body)
+    });
+
+    const result = await response.json();
+
+    if (response.status === 401) {
+      showLogin("Your session expired. Please log in again.");
+      return;
+    }
+
+    videoMessage.textContent =
+      result.message || result.error || "Unable to save video.";
+
+    if (response.ok) {
+      resetVideoForm();
+      await loadVideos();
+    }
+
+  } catch (error) {
+    videoMessage.textContent = "Unable to save video.";
+  } finally {
+    videoSubmitButton.disabled = false;
+  }
+});
+
+videoCancelButton.addEventListener("click", () => {
+  resetVideoForm();
+  videoMessage.textContent = "Editing cancelled.";
+});
+
+document.getElementById("refreshVideosButton")
+  .addEventListener("click", loadVideos);
+
 
     checkSession();
   </script>
