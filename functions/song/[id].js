@@ -1078,6 +1078,16 @@ const pageUrl = ${safeJson(pageUrl)};
 
 const audio = document.getElementById("songAudio");
 const viewDisplay = document.getElementById("viewCount");
+function getDZVisitId() {
+  let visitId = sessionStorage.getItem("dz_visit_id");
+
+  if (!visitId) {
+    visitId = crypto.randomUUID();
+    sessionStorage.setItem("dz_visit_id", visitId);
+  }
+
+  return visitId;
+}
 
 let viewRequestSent = false;
 let allTracks = [];
@@ -1129,10 +1139,13 @@ audio.addEventListener("play", async function () {
     const response = await fetch(
       "/api/plays/" + encodeURIComponent(songId),
       {
-        method: "POST",
-        credentials: "same-origin",
-        cache: "no-store"
-      }
+  method: "POST",
+  credentials: "same-origin",
+  cache: "no-store",
+  headers: {
+    "X-DZ-Visit": getDZVisitId()
+  }
+}
     );
 
     if (!response.ok) {
