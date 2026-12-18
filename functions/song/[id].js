@@ -1293,8 +1293,8 @@ function showShareMenu() {
   grid.className = "dz-share-grid";
 
   const whatsappUrl =
-    "https://wa.me/?text=" +
-    encodeURIComponent(shareText + "\n" + pageUrl);
+  "https://wa.me/?text=" +
+  encodeURIComponent(pageUrl);
 
   const facebookUrl =
     "https://www.facebook.com/sharer/sharer.php?u=" +
