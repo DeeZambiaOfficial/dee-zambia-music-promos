@@ -1079,12 +1079,23 @@ const pageUrl = ${safeJson(pageUrl)};
 const audio = document.getElementById("songAudio");
 const viewDisplay = document.getElementById("viewCount");
 function getDZVisitId() {
-  let visitId = sessionStorage.getItem("dz_visit_id");
+  const cookieName = "dz_visit_id";
 
-  if (!visitId) {
-    visitId = crypto.randomUUID();
-    sessionStorage.setItem("dz_visit_id", visitId);
+  const existing = document.cookie
+    .split("; ")
+    .find(row => row.startsWith(cookieName + "="));
+
+  if (existing) {
+    return decodeURIComponent(
+      existing.split("=").slice(1).join("=")
+    );
   }
+
+  const visitId = crypto.randomUUID();
+
+  document.cookie =
+    cookieName + "=" + encodeURIComponent(visitId) +
+    "; path=/; SameSite=Lax; Secure";
 
   return visitId;
 }
