@@ -91,12 +91,12 @@ h1 em, h2 em {
 .topbar .brand-logo,
 .footer-brand .brand-logo {
   display: block;
-  width: 28px !important;
-  height: 28px !important;
-  flex: 0 0 28px !important;
+  width: 20px !important;
+  height: 20px !important;
+  flex: 0 0 20px !important;
   object-fit: contain;
   background: #ffffff;
-  border-radius: 5px;
+  border-radius: 4px;
 }
 
 /* TRENDING NOW LOGO */
