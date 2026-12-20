@@ -90,13 +90,17 @@ h1 em, h2 em {
 /* HEADER AND FOOTER LOGOS */
 .topbar .brand-logo,
 .footer-brand .brand-logo {
-  display: block;
-  width: 20px !important;
-  height: 20px !important;
-  flex: 0 0 20px !important;
-  object-fit: contain;
+  display: block !important;
+  width: 12px !important;
+  height: 12px !important;
+  min-width: 12px !important;
+  max-width: 12px !important;
+  min-height: 12px !important;
+  max-height: 12px !important;
+  flex: 0 0 12px !important;
+  object-fit: contain !important;
   background: #ffffff;
-  border-radius: 4px;
+  border-radius: 3px;
 }
 
 /* TRENDING NOW LOGO */
