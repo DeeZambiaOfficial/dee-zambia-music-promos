@@ -237,15 +237,14 @@ button,input { font:inherit; }
   font-family:'Space Grotesk',sans-serif;
   font-weight:700;
   font-size:18px;
-}
 .brand-logo {
   display:block;
-  width:42px;
-  height:42px;
-  flex:0 0 42px;
+  width:32px;
+  height:32px;
+  flex:0 0 32px;
   object-fit:contain;
   background:#fff;
-  border-radius:8px;
+  border-radius:6px;
 }
 
 .brand-mark span { color:white; }
