@@ -1755,3 +1755,29 @@ footer p {
     font-size: 30px;
   }
 }
+/* FINAL HEADER AND FOOTER LOGO SIZE FIX */
+img.brand-logo:not(.trending-logo) {
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 14px !important;
+  max-width: 14px !important;
+  min-height: 14px !important;
+  max-height: 14px !important;
+  flex: 0 0 14px !important;
+  object-fit: contain !important;
+}
+
+/* KEEP TRENDING NOW LOGO LARGE */
+img.trending-logo {
+  width: 160px !important;
+  height: 160px !important;
+  max-width: none !important;
+  flex: none !important;
+}
+
+@media (max-width: 760px) {
+  img.trending-logo {
+    width: 130px !important;
+    height: 130px !important;
+  }
+}
