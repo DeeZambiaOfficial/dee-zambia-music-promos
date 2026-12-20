@@ -1755,7 +1755,7 @@ footer p {
     font-size: 30px;
   }
 }
-/* FINAL HEADER AND FOOTER LOGO SIZE FIX */
+/* SMALL HEADER AND FOOTER LOGOS */
 img.brand-logo:not(.trending-logo) {
   width: 14px !important;
   height: 14px !important;
@@ -1767,11 +1767,10 @@ img.brand-logo:not(.trending-logo) {
   object-fit: contain !important;
 }
 
-/* KEEP TRENDING NOW LOGO LARGE */
+/* KEEP TRENDING LOGO UNCHANGED */
 img.trending-logo {
   width: 160px !important;
   height: 160px !important;
-  max-width: none !important;
   flex: none !important;
 }
 
