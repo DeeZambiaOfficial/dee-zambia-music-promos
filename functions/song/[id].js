@@ -238,6 +238,15 @@ button,input { font:inherit; }
   font-weight:700;
   font-size:18px;
 }
+.brand-logo {
+  display:block;
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+  object-fit:contain;
+  background:#fff;
+  border-radius:8px;
+}
 
 .brand-mark span { color:white; }
 
@@ -928,7 +937,7 @@ footer a { color:var(--gold-light); text-decoration:none; }
 
 <header class="topbar">
   <a class="brand" href="/">
-    <span class="brand-mark">DZ<span>♪</span></span>
+    <img class="brand-logo" src="/dee-zambia-logo.png" alt="Dee Zambia Music Promos">
     <span class="brand-name">DEE ZAMBIA<small>MUSIC PROMOS</small></span>
   </a>
 
@@ -1059,7 +1068,7 @@ footer a { color:var(--gold-light); text-decoration:none; }
 
 <footer>
   <a class="brand footer-brand" href="/">
-    <span class="brand-mark">DZ<span>♪</span></span>
+    <img class="brand-logo" src="/dee-zambia-logo.png" alt="Dee Zambia Music Promos">
     <span class="brand-name">DEE ZAMBIA<small>MUSIC PROMOS</small></span>
   </a>
 
