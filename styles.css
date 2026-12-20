@@ -584,6 +584,7 @@ main {
 }
 
 #trending .feature-card {
+#trending .feature-card {
   position: relative;
   min-width: 0;
   overflow: hidden;
@@ -593,7 +594,9 @@ main {
   box-shadow: 0 20px 55px rgba(0,0,0,.35);
   min-height: 285px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 0;
 }
 
 .feature-cover {
