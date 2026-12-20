@@ -71,7 +71,7 @@ export async function onRequestGet({ params, env, request }) {
     const tagsSection = rawTags.length
       ? `
         <section class="tags-section">
-          <h2>Explore Song Tags</h2>
+          <h2>TAGS</h2>
           <div class="song-tags" id="songTags">
             ${tagsHtml}
           </div>
