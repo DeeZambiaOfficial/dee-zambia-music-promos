@@ -87,25 +87,6 @@ h1 em, h2 em {
   right: -300px;
 }
 
-/* TRENDING NOW LOGO */
-.feature-cover img.trending-logo {
-  width: 200px !important;
-  height: 200px !important;
-  max-width: 200px !important;
-  max-height: 200px !important;
-  flex: 0 0 200px !important;
-  object-fit: contain !important;
-}
-
-/* MOBILE TRENDING LOGO */
-@media (max-width: 760px) {
-  .trending-logo {
-    width: 130px;
-    height: 130px;
-    flex-basis: auto;
-  }
-}
-
 .brand-mark span {
   font-size: 10px;
   position: absolute;
@@ -1747,15 +1728,19 @@ footer p {
   }
 }
 
-/* MATCH SONG PAGE LOGO SIZE */
-.topbar .brand-logo,
-.footer-brand .brand-logo {
+/* =========================================
+   BRAND IMAGE SIZING
+   KEEP EACH IMAGE INDEPENDENT
+========================================= */
+
+/* HEADER LOGO */
+.topbar .brand img.brand-logo {
   display: block !important;
   width: 32px !important;
   height: 32px !important;
   min-width: 32px !important;
-  max-width: 32px !important;
   min-height: 32px !important;
+  max-width: 32px !important;
   max-height: 32px !important;
   flex: 0 0 32px !important;
   object-fit: contain !important;
@@ -1763,7 +1748,33 @@ footer p {
   border-radius: 6px;
 }
 
-/* TRENDING LOGO - KEEP LARGE */
+/* FOOTER LOGO */
+footer .footer-brand img.brand-logo {
+  display: block !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  max-width: 32px !important;
+  max-height: 32px !important;
+  flex: 0 0 32px !important;
+  object-fit: contain !important;
+  background: #fff;
+  border-radius: 6px;
+}
+
+/* ABOUT PROFILE IMAGE */
+.about-photo-container img.about-photo {
+  display: block !important;
+  width: 105px !important;
+  height: 105px !important;
+  max-width: 105px !important;
+  max-height: 105px !important;
+  object-fit: cover !important;
+  flex: 0 0 105px !important;
+}
+
+/* TRENDING LOGO */
 #trending .feature-cover img.brand-logo.trending-logo {
   display: block !important;
   width: 160px !important;
@@ -1778,7 +1789,16 @@ footer p {
   z-index: 2 !important;
 }
 
+/* MOBILE IMAGE SIZES */
 @media (max-width: 760px) {
+  .about-photo-container img.about-photo {
+    width: 75px !important;
+    height: 75px !important;
+    max-width: 75px !important;
+    max-height: 75px !important;
+    flex-basis: 75px !important;
+  }
+
   #trending .feature-cover img.brand-logo.trending-logo {
     width: 130px !important;
     height: 130px !important;
@@ -1789,3 +1809,4 @@ footer p {
     flex: 0 0 130px !important;
   }
 }
+
