@@ -1746,27 +1746,29 @@ footer p {
 
 /* HEADER LOGO - SMALL */
 .topbar .brand > img.brand-logo {
+/* HEADER LOGO - SMALL */
+.topbar .brand > img.brand-logo {
   display: block !important;
-  width: 32px !important;
-  height: 32px !important;
-  min-width: 32px !important;
-  max-width: 32px !important;
-  min-height: 32px !important;
-  max-height: 32px !important;
-  flex: 0 0 32px !important;
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  max-width: 20px !important;
+  min-height: 20px !important;
+  max-height: 20px !important;
+  flex: 0 0 20px !important;
   object-fit: contain !important;
 }
 
 /* FOOTER LOGO - SMALL */
 footer .footer-brand > img.brand-logo {
   display: block !important;
-  width: 32px !important;
-  height: 32px !important;
-  min-width: 32px !important;
-  max-width: 32px !important;
-  min-height: 32px !important;
-  max-height: 32px !important;
-  flex: 0 0 32px !important;
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  max-width: 20px !important;
+  min-height: 20px !important;
+  max-height: 20px !important;
+  flex: 0 0 20px !important;
   object-fit: contain !important;
 }
 
