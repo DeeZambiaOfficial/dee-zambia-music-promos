@@ -88,12 +88,13 @@ h1 em, h2 em {
 }
 
 /* TRENDING NOW LOGO */
-.trending-logo {
-  width: 160px;
-  height: 160px;
-  flex: none;
-  position: relative;
-  z-index: 1;
+.feature-cover img.trending-logo {
+  width: 200px !important;
+  height: 200px !important;
+  max-width: 200px !important;
+  max-height: 200px !important;
+  flex: 0 0 200px !important;
+  object-fit: contain !important;
 }
 
 /* MOBILE TRENDING LOGO */
