@@ -87,22 +87,6 @@ h1 em, h2 em {
   right: -300px;
 }
 
-/* HEADER AND FOOTER LOGOS */
-.topbar .brand-logo,
-.footer-brand .brand-logo {
-  display: block !important;
-  width: 12px !important;
-  height: 12px !important;
-  min-width: 12px !important;
-  max-width: 12px !important;
-  min-height: 12px !important;
-  max-height: 12px !important;
-  flex: 0 0 12px !important;
-  object-fit: contain !important;
-  background: #ffffff;
-  border-radius: 3px;
-}
-
 /* TRENDING NOW LOGO */
 .trending-logo {
   width: 160px;
@@ -1759,19 +1743,22 @@ footer p {
     font-size: 30px;
   }
 }
-/* SMALL HEADER AND FOOTER LOGOS */
-img.brand-logo:not(.trending-logo) {
-  width: 14px !important;
-  height: 14px !important;
-  min-width: 14px !important;
-  max-width: 14px !important;
-  min-height: 14px !important;
-  max-height: 14px !important;
-  flex: 0 0 14px !important;
+
+/* FINAL HEADER AND FOOTER LOGO SIZE */
+.topbar img.brand-logo,
+.footer-brand img.brand-logo {
+  display: block !important;
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  max-width: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+  flex: 0 0 24px !important;
   object-fit: contain !important;
 }
 
-/* KEEP TRENDING LOGO UNCHANGED */
+/* TRENDING LOGO */
 img.trending-logo {
   width: 160px !important;
   height: 160px !important;
