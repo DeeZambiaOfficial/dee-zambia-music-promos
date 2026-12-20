@@ -584,7 +584,6 @@ main {
 }
 
 #trending .feature-card {
-#trending .feature-card {
   position: relative;
   min-width: 0;
   overflow: hidden;
@@ -594,9 +593,7 @@ main {
   box-shadow: 0 20px 55px rgba(0,0,0,.35);
   min-height: 285px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0;
-  padding: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
 .feature-cover {
@@ -1239,9 +1236,10 @@ footer p {
   }
 
   .feature-cover {
-    width: calc(100% - 46px);
-    min-height: 210px;
-  }
+  width: 100%;
+  margin: 12px 0;
+  min-height: 210px;
+}
 
   .feature-info {
     padding: 20px 25px 30px;
@@ -1768,14 +1766,26 @@ footer p {
 /* TRENDING LOGO - KEEP LARGE */
 #trending .feature-cover img.brand-logo.trending-logo {
   display: block !important;
-  width: 240px !important;
-  height: 240px !important;
-  min-width: 240px !important;
-  min-height: 240px !important;
-  max-width: 240px !important;
-  max-height: 240px !important;
-  flex: 0 0 240px !important;
+  width: 160px !important;
+  height: 160px !important;
+  min-width: 160px !important;
+  min-height: 160px !important;
+  max-width: 160px !important;
+  max-height: 160px !important;
+  flex: 0 0 160px !important;
   object-fit: contain !important;
   position: relative !important;
   z-index: 2 !important;
+}
+
+@media (max-width: 760px) {
+  #trending .feature-cover img.brand-logo.trending-logo {
+    width: 130px !important;
+    height: 130px !important;
+    min-width: 130px !important;
+    min-height: 130px !important;
+    max-width: 130px !important;
+    max-height: 130px !important;
+    flex: 0 0 130px !important;
+  }
 }
