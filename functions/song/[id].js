@@ -1527,15 +1527,15 @@ function renderMusicLists() {
     )
     .slice(0, 6);
 
-  // Latest: newest uploads.
-  const latest = [...displayTracks]
-    .sort((a, b) => {
-      const dateA = Date.parse(a.uploadedAt || "") || 0;
-      const dateB = Date.parse(b.uploadedAt || "") || 0;
+  // Latest: newest uploads, including the current song.
+const latest = [...validTracks]
+  .sort((a, b) => {
+    const dateA = Number(a.uploadedAt || 0);
+    const dateB = Number(b.uploadedAt || 0);
 
-      return dateB - dateA;
-    })
-    .slice(0, 6);
+    return dateB - dateA;
+  })
+  .slice(0, 6);
 
   // Related songs: matching tags, artist and play counts.
   const relatedPool = activeTagFilter
