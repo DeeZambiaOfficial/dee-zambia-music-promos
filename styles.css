@@ -597,8 +597,8 @@ main {
 }
 
 .feature-cover {
-  margin: 23px;
-  width: calc(100% - 46px);
+  margin: 23px 0;
+  width: 100%;
   min-width: 0;
   min-height: 240px;
   border-radius: 9px;
@@ -608,6 +608,7 @@ main {
   display: grid;
   place-items: center;
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 .feature-cover::before,
