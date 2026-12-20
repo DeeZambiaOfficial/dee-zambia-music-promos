@@ -540,34 +540,650 @@
           <p>Get to know Dee Zambia.</p>
         </a>
       </div>
+    
+<!doctype html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XqE7GN0Rx0HnuxVNkjOs6BwkgN8HZ98pXrZ9szq_-Cs" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101014">
+  <meta name="description" content="Discover the latest Zambian music on Dee Zambia Music Promos. Stream and download new songs, discover talented artists and promote your music.">
+  <title>Dee Zambia Music Promos | Stream, Download & Discover Zambian Music</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=11">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Dee Zambia Music Promos",
+    "url": "https://deezambiamusicpromos.com/",
+    "description": "Discover, stream and download music on Dee Zambia Music Promos."
+  }
+    </script>
+
+  <link rel="icon" href="/favicon.ico?v=6" type="image/x-icon">
+<link rel="shortcut icon" href="/favicon.ico?v=6" type="image/x-icon">
+</head>
+
+<body>
+  <div style="width:100%;max-width:1100px;margin:20px auto;padding:0 12px;box-sizing:border-box;text-align:center;">
+    <img
+      src="dee-zambia-banner.png"
+      alt="Dee Zambia Music Promos"
+      style="display:block;width:100%;height:auto;max-height:420px;object-fit:contain;border-radius:14px;"
+    >
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Dee Zambia Music Promos home">
+      <img class="brand-logo" src="/dee-zambia-logo.png" alt="Dee Zambia Music Promos">
+      <span class="brand-name">DEE ZAMBIA <small>MUSIC PROMOS</small></span>
+    </a>
+
+    <button class="menu-toggle" type="button"
+      aria-label="Open navigation menu"
+      aria-expanded="false"
+      aria-controls="siteNav">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <nav class="nav" id="siteNav">
+  <a class="active" href="#home">Home</a>
+  <a href="#discover">Discover</a>
+  <a href="#about">About</a>
+  <a href="#trending">Trending</a>
+  <a href="#latest">Latest music</a>
+  <a href="/gospel.html">Gospel</a>
+  <a href="/videos.html">Videos</a>
+  <a href="#news">News</a>
+</nav>
+
+    <a class="submit-link" href="#contact">Submit music <span>↗</span></a>
+  </header>
+
+  <div class="music-toolbar">
+    <label class="search">
+      <span>⌕</span>
+      <input id="searchInput" type="search"
+        placeholder="Search songs or artists..."
+        aria-label="Search songs or artists">
+    </label>
+    <span class="demo-label">THE MUSIC LIBRARY</span>
+  </div>
+
+  <section class="section latest-section" id="latest">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">FRESH FROM THE SCENE</div>
+        <h2>Latest <em>music</em></h2>
+      </div>
+      <span class="section-count">02 / LISTEN</span>
+    </div>
+
+    <div class="track-list" id="trackList">
+      <div class="empty-state">
+        <span class="empty-icon">♫</span>
+        <h3>Your music library starts here.</h3>
+        <p>Song releases will appear here once music files and track details are added.</p>
+      </div>
+    </div>
+
+    <p class="library-note">Discover the latest music, exclusive releases and fresh sounds on Dee Zambia Music Promos.</p>
+  </section>
+
+  <!-- GOSPEL MUSIC CATEGORY -->
+  <section class="gospel-category" id="gospel-music">
+    <div class="gospel-category-inner">
+      <div class="gospel-category-info">
+        <span class="gospel-eyebrow">FAITH • WORSHIP • INSPIRATION</span>
+        <h2>Gospel <em>Music</em></h2>
+
+      </div>
+
+      <a href="/gospel.html" class="gospel-category-link">
+        Explore Gospel Music <span>→</span>
+      </a>
+    </div>
+  </section>
+  
+
+<!-- LATEST VIDEOS SECTION -->
+<style>
+  .homepage-videos {
+    padding: 45px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .homepage-videos-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .homepage-videos-heading h2 {
+    color: var(--text);
+    font-size: 28px;
+    margin: 6px 0 0;
+  }
+
+  .homepage-videos-heading h2 em {
+    color: var(--gold-light);
+  }
+
+  .homepage-video-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .homepage-video-card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+  }
+
+  .homepage-video-player {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+  }
+
+  .homepage-video-player img,
+  .homepage-video-player iframe {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 0;
+    display: block;
+  }
+
+  .homepage-video-play {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: rgba(0,0,0,.2);
+    color: white;
+    font-size: 48px;
+    cursor: pointer;
+  }
+
+  .homepage-video-play:hover {
+    background: rgba(0,0,0,.4);
+  }
+
+  .homepage-video-info {
+    padding: 14px;
+  }
+
+  .homepage-video-info h3 {
+    color: var(--text);
+    font-size: 15px;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .homepage-video-info p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 8px 0 0;
+    overflow-wrap: anywhere;
+  }
+
+  .homepage-videos-empty {
+    color: var(--muted);
+    text-align: center;
+    padding: 25px 10px;
+    grid-column: 1 / -1;
+  }
+
+  .homepage-videos-link {
+    display: inline-block;
+    margin-top: 24px;
+    color: var(--gold-light);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  @media (max-width: 700px) {
+    .homepage-video-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .homepage-video-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<section class="homepage-videos" id="homepage-videos">
+  <div class="homepage-videos-heading">
+    <div>
+      <div class="eyebrow">WATCH THE LATEST</div>
+      <h2>Latest <em>Videos</em></h2>
+    </div>
+    <span class="section-count">04 / WATCH</span>
+  </div>
+
+  <div id="homepageVideoGrid" class="homepage-video-grid">
+    <p class="homepage-videos-empty">Loading videos...</p>
+  </div>
+
+  <a href="/videos.html" class="homepage-videos-link">
+    View All Videos →
+  </a>
+</section>
+
+<script>
+(async function loadHomepageVideos() {
+  const grid = document.getElementById("homepageVideoGrid");
+  if (!grid) return;
+
+  try {
+    const response = await fetch("/api/videos", {
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("Videos could not be loaded.");
+    }
+
+    const data = await response.json();
+    const videos = Array.isArray(data.videos) ? data.videos : [];
+
+    grid.replaceChildren();
+
+    if (!videos.length) {
+      grid.innerHTML =
+        '<p class="homepage-videos-empty">No videos available yet. Check back soon.</p>';
+      return;
+    }
+
+    videos.slice(0, 6).forEach(video => {
+      if (!/^[a-zA-Z0-9_-]{11}$/.test(video.youtubeId || "")) {
+        return;
+      }
+
+      const card = document.createElement("article");
+      card.className = "homepage-video-card";
+
+      const player = document.createElement("div");
+      player.className = "homepage-video-player";
+
+      const thumbnail = document.createElement("img");
+      thumbnail.src =
+        "https://i.ytimg.com/vi/" +
+        video.youtubeId +
+        "/hqdefault.jpg";
+      thumbnail.alt = video.title || "Video thumbnail";
+      thumbnail.loading = "lazy";
+
+      const playButton = document.createElement("button");
+      playButton.className = "homepage-video-play";
+      playButton.type = "button";
+      playButton.setAttribute(
+        "aria-label",
+        "Play " + (video.title || "video")
+      );
+      playButton.textContent = "▶";
+
+      playButton.addEventListener("click", () => {
+        const iframe = document.createElement("iframe");
+        iframe.src =
+          "https://www.youtube-nocookie.com/embed/" +
+          video.youtubeId +
+          "?autoplay=1";
+        iframe.title = video.title || "YouTube video";
+        iframe.allow =
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        iframe.allowFullscreen = true;
+
+        player.replaceChildren(iframe);
+      });
+
+      player.append(thumbnail, playButton);
+
+      const info = document.createElement("div");
+      info.className = "homepage-video-info";
+
+      const title = document.createElement("h3");
+      title.textContent = video.title || "Untitled video";
+      info.appendChild(title);
+
+      if (video.description) {
+        const description = document.createElement("p");
+        description.textContent = video.description;
+        info.appendChild(description);
+      }
+
+      card.append(player, info);
+      grid.appendChild(card);
+    });
+
+    if (!grid.children.length) {
+      grid.innerHTML =
+        '<p class="homepage-videos-empty">No videos available yet. Check back soon.</p>';
+    }
+
+  } catch (error) {
+    grid.innerHTML =
+      '<p class="homepage-videos-empty">Videos are temporarily unavailable. Please try again later.</p>';
+  }
+})();
+</script>
+
+  <section id="featured-music" class="featured-music">
+    <div class="featured-header">
+      <span>DEE ZAMBIA MUSIC PROMOS</span>
+      <h2>Featured <em>Music</em></h2>
+      <p>Curated sounds. Exceptional talent. Your next favourite track starts here.</p>
+    </div>
+
+    <div id="featuredSong">
+      <p>Featured music will appear here.</p>
+    </div>
+  </section>
+
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <main id="home">
+
+    <!-- TOP 10 POPULAR SONGS -->
+    <section class="popular-section" id="popular">
+      <div class="popular-heading">
+        <div>
+          <p class="popular-eyebrow">MOST VIEWED ON DEE ZAMBIA</p>
+          <h2>Popular <span>Songs</span></h2>
+        </div>
+        <p class="popular-label">TOP 10 CHART</p>
+      </div>
+
+      <div id="popularTracks" class="popular-list">
+        <p class="popular-loading">Loading popular songs...</p>
+      </div>
     </section>
 
+    <style>
+      .popular-section {
+        padding: 50px 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .popular-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+
+      .popular-eyebrow {
+        color: var(--gold);
+        font-size: 10px;
+        letter-spacing: 2px;
+        font-weight: 700;
+        margin: 0 0 8px;
+      }
+
+      .popular-heading h2 {
+        color: var(--text);
+        font-size: 28px;
+        margin: 0;
+      }
+
+      .popular-heading h2 span {
+        color: var(--gold-light);
+      }
+
+      .popular-label {
+        color: var(--gold-light);
+        font-size: 11px;
+        letter-spacing: 1px;
+      }
+
+      .popular-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .popular-card {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--panel);
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .popular-rank {
+        width: 28px;
+        flex: 0 0 28px;
+        text-align: center;
+        color: var(--gold-light);
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .popular-cover {
+        width: 62px;
+        height: 62px;
+        flex: 0 0 62px;
+        object-fit: cover;
+        border-radius: 8px;
+        background: var(--panel-light);
+      }
+
+      .popular-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .popular-title {
+        margin: 0 0 5px;
+        font-size: 15px;
+        overflow-wrap: anywhere;
+      }
+
+      .popular-artist {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .popular-views {
+        margin: 5px 0 0;
+        color: var(--gold-light);
+        font-size: 11px;
+      }
+
+      .popular-arrow {
+        color: var(--gold-light);
+        font-size: 25px;
+      }
+
+      .popular-loading {
+        color: var(--muted);
+        text-align: center;
+        padding: 20px;
+      }
+
+      @media (max-width: 480px) {
+        .popular-section {
+          padding: 35px 0;
+        }
+
+        .popular-cover {
+          width: 54px;
+          height: 54px;
+          flex-basis: 54px;
+        }
+
+        .popular-rank {
+          width: 23px;
+          flex-basis: 23px;
+          font-size: 19px;
+        }
+
+        .popular-card {
+          gap: 9px;
+          padding: 10px;
+        }
+      }
+    </style>
+
+    <section class="magazine-section" id="discover">
+      <div class="eyebrow">EXPLORE THE CULTURE</div>
+      <h2>More than music. <em>It's a movement.</em></h2>
+      <p>
+        Discover new sounds, emerging artists and the creative energy
+        shaping the music scene.
+      </p>
+
+      <div class="magazine-grid">
+        <a href="#latest" class="magazine-card">
+          <span>01 / NEW RELEASES</span>
+          <h3>Fresh sounds.<br>New discoveries.</h3>
+          <p>Explore the latest music.</p>
+        </a>
+
+        <a href="#trending" class="magazine-card">
+          <span>02 / TRENDING</span>
+          <h3>What's moving<br>the scene.</h3>
+          <p>Discover featured music.</p>
+        </a>
+
+        <a href="#about" class="magazine-card">
+          <span>03 / CREATIVITY</span>
+          <h3>Meet the<br>creative vision.</h3>
+          <p>Get to know Dee Zambia.</p>
+        </a>
+      </div>
+        </section>
+
+    <!-- TRENDING MUSIC RESULTS -->
     <section class="section" id="trending">
+      <div class="fresh-list-results">
+  <div class="fresh-list-heading">
+    <h3>The Zambia Fresh List</h3>
+    <span>NEW RELEASES</span>
+  </div>
+  <div id="freshListTracks" class="fresh-list-tracks">
+    <p>Loading fresh releases...</p>
+  </div>
+</div>
+
+<div class="trending-results">
+  <div class="fresh-list-heading">
+    <h3>Trending Songs</h3>
+    <span>TOP 10</span>
+  </div>
+  <div id="trendingTracks" class="popular-list">
+    <p>Loading trending songs...</p>
+  </div>
+
+</div>
+
+    </section>
+
+    <!-- NEWS SECTION -->
+    <section class="news-section" id="news">
       <div class="section-heading">
         <div>
-          <div class="eyebrow">THE SOUND RIGHT NOW</div>
-          <h2>Trending <em>now</em></h2>
+          <div class="eyebrow">LATEST UPDATES & STORIES</div>
+          <h2>NEWS</h2>
         </div>
-        <span class="section-count">01 / TRENDING</span>
+        <span class="section-count">03 / NEWS</span>
       </div>
 
-      <div class="feature-card">
-        <div class="feature-cover">
-          <img class="brand-logo trending-logo" src="/dee-zambia-logo.png" alt="Dee Zambia Music Promos">
-          <div class="cover-caption">YOUR NEXT<br>FAVOURITE</div>
+      <div id="newsContainer" class="news-grid">
+        <div class="news-empty">
+          <span>✦</span>
+          <h3>News coming soon.</h3>
+          <p>Stay connected for the latest music releases, artist updates and entertainment news.</p>
         </div>
-
-        <div class="feature-info">
-          <span class="pill">FEATURED PLAYLIST</span>
-          <h3>The Zambia<br>Fresh List</h3>
-          <p>A home for fresh releases, new voices and songs worth keeping on repeat.</p>
-          <a class="button outline" href="#latest">Explore releases <span>→</span></a>
-        </div>
-
-        <div class="feature-number">01</div>
       </div>
-      
-<div class="fresh-list-results">
+    </section>
+
+    <section class="submit-banner" id="contact">
+
+      <div>
+        <div class="eyebrow">ARE YOU AN ARTIST?</div>
+        <p>Contact Dee Zambia MusiccPromos:</p>
+        <p>Email: danielnyiro2@gmail.com</p>
+        <p>WhatsApp: <a href="https://wa.me/260976179954" target="_blank" rel="noopener">+260 976 179 954</a></p>
+        <h2>Let the world<br>hear your sound.</h2>
+        <p>Send your music for promotion and feature consideration.</p>
+      </div>
+
+      <a class="button light" href="mailto:danielnyiro2@gmail.com?subject=Music%20submission">Submit your music <span>↗</span></a>
+    </section>
+  </main>
+
+  <!-- ABOUT DEE ZAMBIA - SEPARATE SECTION -->
+  <section class="about-section" id="about">
+    <div class="about-photo-container">
+      <img
+        class="about-photo"
+        src="dee-zambia-profile.jpg"
+        alt="Dee Zambia profile photo"
+        loading="lazy">
+    </div>
+
+    <div class="about-copy">
+      <div class="eyebrow">GET TO KNOW THE CREATOR</div>
+      <h2>About <em>Dee Zambia</em></h2>
+
+      <p>
+        Music, creativity and visual storytelling — promoting artists
+        and connecting listeners with fresh sounds.
+      </p>
+
+      <div class="about-roles">
+        <span>Music Producer</span>
+        <span>Videographer</span>
+        <span>Graphic Designer</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- WEBSITE FOOTER - LAST SECTION -->
+  <footer>
+    <a class="brand footer-brand" href="#">
+      <img class="brand-logo" src="/dee-zambia-logo.png" alt="Dee Zambia Music Promos">
+      <span class="brand-name">DEE ZAMBIA <small>MUSIC PROMOS</small></span>
+    </a>
+
+    <span class="copyright">© <span id="year"></span> Dee Zambia Music Promos. All Rights Reserved.</span>
+  </footer>
+
+    <script src="script.js?v=8"></script>
+</body>
+</html>
+
   <div class="fresh-list-heading">
     <h3>The Zambia Fresh List</h3>
     <span>NEW RELEASES</span>
