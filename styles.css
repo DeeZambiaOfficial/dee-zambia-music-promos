@@ -1744,32 +1744,20 @@ footer p {
   }
 }
 
-/* HEADER LOGO - SMALL */
-.topbar .brand > img.brand-logo {
-/* HEADER LOGO - SMALL */
-.topbar .brand > img.brand-logo {
+/* MATCH SONG PAGE LOGO SIZE */
+.topbar .brand-logo,
+.footer-brand .brand-logo {
   display: block !important;
-  width: 20px !important;
-  height: 20px !important;
-  min-width: 20px !important;
-  max-width: 20px !important;
-  min-height: 20px !important;
-  max-height: 20px !important;
-  flex: 0 0 20px !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  max-width: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  flex: 0 0 32px !important;
   object-fit: contain !important;
-}
-
-/* FOOTER LOGO - SMALL */
-footer .footer-brand > img.brand-logo {
-  display: block !important;
-  width: 16px !important;
-  height: 16px !important;
-  min-width: 16px !important;
-  max-width: 16px !important;
-  min-height: 16px !important;
-  max-height: 16px !important;
-  flex: 0 0 16px !important;
-  object-fit: contain !important;
+  background: #fff;
+  border-radius: 6px;
 }
 
 /* TRENDING LOGO - KEEP LARGE */
