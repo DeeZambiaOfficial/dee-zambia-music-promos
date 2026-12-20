@@ -237,6 +237,8 @@ button,input { font:inherit; }
   font-family:'Space Grotesk',sans-serif;
   font-weight:700;
   font-size:18px;
+}
+
 .brand-logo {
   display:block;
   width:32px;
